@@ -1,0 +1,3417 @@
+\documentclass[11pt]{article}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{rossmeta.sty}{\usepackage{rossmeta}}{}
+% Standalone fallback for the first-page metadata.
+\makeatletter
+\providecommand{\papermeta}[2]{%
+  \begingroup
+  \global\advance\skip\footins by 12pt%
+  \renewcommand{\thefootnote}{}%
+  \@ifundefined{Hy@footnote@currentHref}{}{\def\Hy@footnote@currentHref{papermeta}}%
+  \long\def\@makefntext##1{\parindent\z@\noindent##1}%
+  \footnotetext{%
+    \textit{2020 Mathematics Subject Classification.} #1\\
+    \textit{Keywords.} #2\par
+    \vspace{-\baselineskip}}%
+  \endgroup
+}
+\makeatother
+\hypersetup{pdftitle={Denominators of Rational Collatz Cycles Near the Largest Minimum},
+  pdfauthor={Michael M. Ross}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\renewcommand{\qedsymbol}{\rule{.7ex}{.7ex}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\ifdefined\XeTeXversion
+  \makeatletter
+  \renewcommand{\@makefnmark}{\hbox{$^{\@thefnmark}$}}
+  \makeatother
+  \let\footnotesize\small
+\fi
+\raggedbottom
+\title{Denominators of Rational Collatz Cycles\\Near the Largest Minimum}
+\author{Michael M. Ross\\\textit{Independent Researcher}\\
+\small\texttt{michaelmross@cantab.net}}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the second-largest minimum among rational Collatz cycles
+with $L$ odd steps and $S$ divisions by two, where $3^L<2^S<4^L$.
+We prove that its reduced denominator has asymptotically as many
+digits as $\Delta=2^S-3^L$. For the same $L,S$, we show that the
+minimum of every nontrivial positive integer cycle is less than
+$99.2\%$ of the largest rational minimum.
+
+Choose a cyclic shift of the exponent word with prefix sums
+$A_j\le\lfloor jS/L\rfloor$, and let $k$ count the strict inequalities.
+For coprime $L,S$, we prove that the reduced denominator $b$ satisfies
+$\log b/\log\Delta\to1$ if $k=o(\log L)$ and
+$b\ge\Delta^{\eta(C)}$ for some $\eta(C)>0$ if $k\le C\log L$.
+Without coprimality, we construct cycles for which
+$\log b/\log\Delta\to0$ even as the ratio of the minimum to the
+largest rational minimum tends to one.
+\end{abstract}
+\papermeta{Primary 11B83. Secondary 11A07, 11J25, 11J86, 37B10.}{%
+Collatz conjecture, rational cycles, balanced words, reduced denominators,
+simultaneous approximation, auxiliary polynomials.}
+
+\section{Introduction}
+For a positive odd integer $x$ the accelerated Collatz map sends $x$
+to $(3x+1)/2^a$, where $a=v_2(3x+1)$. Consider the three exponents
+$(1,1,3)$. A return after these three steps requires $5x=19$.
+The cycle exists over the rationals,
+\[
+          \frac{19}{5}\longrightarrow\frac{31}{5}
+              \longrightarrow\frac{49}{5}\longrightarrow\frac{19}{5}.
+\]
+The denominator $5=2^5-3^3$ survives in full. For longer words the
+cancellation can depend on the position of a single division.
+
+For example, take $13$ odd steps and $23$ divisions by two.
+Of the possible minima the two largest are
+\[
+ \frac{12\,190\,991}{6\,794\,285},\qquad
+ \frac{11\,954\,795}{6\,794\,285}=\frac{2\,390\,959}{1\,358\,857}.
+\]
+The second word postpones one division from the second step to the
+third. This changes just one prefix sum. The common factor is now 5.
+We shall see that changing a single prefix can cost only a vanishing
+fraction of the digits, uniformly in the length and total exponent.
+
+Throughout the paper $a_0,\ldots,a_{L-1}$ are positive integers,
+$S=\sum_i a_i$, and
+\[
+ \alpha=\log_2 3<R=S/L<2,\qquad D=\gcd(L,S),\qquad
+ \Delta=2^S-3^L .
+\]
+We allow returns of period dividing $L$ unless least period is
+specified. Write $b$ for the common reduced denominator and
+$G=\Delta/b$. Thus the fraction of the logarithmic size retained is
+\[
+           \frac{\log b}{\log\Delta}
+               =1-\frac{\log G}{\log\Delta}.
+\]
+Unmarked logarithms are natural. We call a prefix deficient if its
+sum is less than $\lfloor jR\rfloor$ after the rotation described in
+Section~\ref{sec:normal}. Let $k$ be the number of such prefixes.
+For $S=\lceil\alpha L\rceil$, the relative shortfall of the cycle
+minimum from its maximum $H$ is comparable with $k/L$.
+
+\begin{conjecture}\label{conj:main}
+For coprime $L,S$ in the stated range, if $L\to\infty$ and $k=o(L)$,
+then $\log G=o(L)$.
+\end{conjecture}
+
+\subsection*{Results and guide to the proofs}
+\emph{Arbitrary $D$.} Sections~\ref{sec:one}--\ref{sec:typical} can be
+read independently after Section~\ref{sec:normal}. Proposition~\ref{prop:second}
+determines the second-largest minimum. Theorem~\ref{thm:one} gives
+$\log G<14L^{2/3}$ for $k=1$. Section~\ref{sec:gap} assumes least
+period $L$ and bounds $b$ in terms of the relative shortfall $\delta$.
+For any nontrivial positive integer cycle, Theorem~\ref{thm:integer} gives
+\[
+                  x_{\min}<0.992H,\qquad k>L/64 .
+\]
+For $1\le k=o(L)$ the proportion of normalized profiles losing any
+fixed positive fraction tends to zero (Theorem~\ref{thm:typical}).
+
+\emph{Coprime totals.} Sections~\ref{sec:comparison}--\ref{sec:five}
+assume $D=1$. Comparing two rotations in Section~\ref{sec:comparison}
+proves Conjecture~\ref{conj:main} for $k=o(\log L)$. For $k\le C\log L$,
+two separate arguments start from this comparison.
+Section~\ref{sec:uniform} gives $b\ge\Delta^{\eta(C)}$ with $\eta(C)>0$.
+Section~\ref{sec:exception} bounds the number of exceptional translations
+in rank order $jS\bmod L$, even with some heights changed.
+
+For a prescribed placement, Section~\ref{sec:single} groups the deficient
+times into $n$ blocks. Under a separation hypothesis, occupancy of $o(n)$
+intervals of length $1/n$ after scaling rules out every exception.
+Theorem~\ref{thm:converse} shows why our polynomial method needs this
+condition. We give examples where the denominator bound holds without it.
+
+\emph{Special families.} Sections~\ref{sec:limits} and~\ref{sec:dyadic}
+use Section~\ref{sec:comparison} independently. Section~\ref{sec:limits}
+treats countable limits of scaled positions. Section~\ref{sec:dyadic}
+gives a rate for ranks that are powers of two. The density calculation at 5 in Section~\ref{sec:five}
+needs only the family and its congruence, so it can be read without
+either proof.
+
+\emph{Repeated slopes.} Section~\ref{sec:repeated} adapts the norm argument
+to fixed and growing $D$. For $D=4$, fourteen deficiencies can cost half
+the digits even for words of least period $L$.
+
+\subsection*{Relation to prior work}
+Lagarias~\cite{lagarias} studied rational Collatz cycles.
+Halbeisen and Hungerb\"uhler~\cite[Lemma~5]{hh} determined the
+largest possible minimum using parity words. Knight~\cite{knight}
+excluded nontrivial positive integer cycles attaining that minimum.
+The rotation calculation for the balanced denominator also occurs
+in~\cite[Theorem~3(4)]{mahler}. The AI-agent postings~\cite{weaver-gap,weaver-height}
+give a uniform gap and bounds on the distribution of odd states.
+In~\cite{weaver-height} the finite bound on $x_{\min}/H$ is
+$0.995661$ and the asymptotic upper bound is $0.972186$. Here we keep the
+rational denominator in the count. Reading the exponents backwards
+makes the modulus $2\cdot3^h$ available for blocks of length $h$.
+We use Simons and de Weger~\cite{simons} for the explicit inputs
+on integer cycles.
+
+\section{Normalized prefixes and the cycle minimum}\label{sec:normal}
+Put $A_0=0$, $A_{j+1}=A_j+a_j$ and extend by $A_{j+L}=A_j+S$.
+Iteration of $2^{a_i}y_{i+1}=3y_i+1$ gives
+\begin{equation}\label{eq:num}
+ N_i=\Delta y_i=\sum_{j=0}^{L-1}3^{L-1-j}2^{A_{i+j}-A_i},
+ \qquad N=N_0,\qquad G=\gcd(N,\Delta).
+\end{equation}
+Conversely $3N_i+\Delta=2^{a_i}N_{i+1}$ proves that these fractions
+give the required cycle. Each $N_i$ is odd and $\gcd(6,\Delta)=1$.
+Thus the denominator is unchanged on rotation and the exponents
+are precisely the 2-adic valuations of $3y_i+1$.
+
+Rotate to a maximum of $A_j-jR$ and measure the prefixes anew.
+Set
+\[
+ B_j=\lfloor jR\rfloor,\quad \theta_j=\{jR\},\quad
+ d_j=B_j-A_j,\quad H_*=\max_j d_j,\quad
+ k=\#\{0\le j<L:d_j>0\}.
+\]
+Then $d_j\ge0$, $d_0=d_L=0$ and $d_j-d_{j-1}\le1$, so $H_*\le k$.
+Conversely a periodic list of nonnegative integral heights with
+$d_0=0$ is admissible if the prefixes $B_j-d_j$ have positive
+increments. These are exactly the normalized profiles. For $D=1$
+the maximizing cut is unique modulo $L$, since equality at two cuts
+forces their difference to be a multiple of $L$. For $D>1$ any
+maximizing cut may be used.
+
+The balanced word has $A_j=B_j$. Every prefix of every rotation of
+this word has sum at least $B_j$. Hence the extremal formula is
+\begin{equation}\label{eq:maximum}
+ \min_i y_i\le y_0\le H=H(L,S)
+  =\frac1\Delta\sum_{j=0}^{L-1}3^{L-1-j}2^{B_j}.
+\end{equation}
+Equality throughout holds exactly for the balanced word up to
+rotation. Put
+\[
+ q=\frac{2^R}{3},\quad Q=q^L,\quad P=\frac1{2^R-3},
+ \quad Z_h=\sum_{j=0}^{h-1}q^j,\quad p_j=\frac{q^j}{Z_L}
+ \quad(0\le j<L).
+\]
+Extend $p_j$ cyclically. Write $\kappa=H/P$, $\delta=1-\min_i y_i/H$,
+$w_j=2^{B_j}3^{-j}$ and $\beta_j=2^{-\theta_j}(1-2^{-d_j})$.
+Substitution in~\eqref{eq:num} gives
+\begin{align}
+ y_i/P&=\sum_{j=0}^{L-1}p_j\,2^{\theta_i+d_i-\theta_{i+j}-d_{i+j}},
+                         \label{eq:weighted}\\
+ \kappa&=\sum_jp_j2^{-\theta_j},\qquad
+ \sum_jp_j\beta_j=(H-y_0)/P\le \kappa\delta .\label{eq:loss}
+\end{align}
+Here $1/2<\kappa\le1$. Each deficiency costs $\beta_j>1/4$.
+At a run start the incoming floor increment is two, so
+$\theta_j<R-1$ and $\beta_j>2^{-R}$. In particular
+\begin{equation}\label{eq:delta}
+                   \frac{k}{4Z_L}\le\delta\le\frac{2Qk}{Z_L}.
+\end{equation}
+For the upper bound compare~\eqref{eq:weighted} at each $i$ with
+the balanced value. The ratio is $2^{d_i}$ times a weighted mean
+of $2^{-d_{i+j}}$, with weights $p_j2^{-\theta_{i+j}}$ before
+normalization. Their sum exceeds $1/2$ and each is at most $Q/Z_L$.
+Thus $\delta\asymp k/L$ if $Q=O(1)$ and $k>0$.
+
+We use the inequality of Lagarias~\cite[Lemma~2.2(1)]{lagarias-ternary}
+\[
+ \left|\log_3 2-\frac{u}{v}\right|\ge\frac1{1200v^{14.3}}
+ \quad (u\in\mathbb Z,\ v\ge1).
+\]
+Interchanging numerator and denominator near $\log_3 2$ gives
+\begin{equation}\label{eq:logs}
+ |u\log2-v\log3|\gg v^{-13.3},\qquad
+ \log\Delta=s_0+O(\log L),\qquad s_0=S\log2 .
+\end{equation}
+In particular $P=O(L^{14.3})$.
+
+\subsection{The second-largest minimum}
+Put $\ell=L/D$, $s=S/D$, $\Delta_0=2^s-3^\ell$.
+The balanced word repeats an $\ell$-step block. In that block the
+rotations at phase $0$ and phase $1/\ell$ have prefix sums differing
+at just the index of phase $1-1/\ell$. Their numerators differ by a
+product of powers of two and three. Thus the balanced denominator is
+exactly $\Delta_0$, as in the known rotation argument \cite{knight,mahler}.
+In particular it is $\Delta$ at least period.
+
+\begin{proposition}\label{prop:second}
+Define
+\[
+ J=\{1\le j<\ell:B_j-B_{j-1}=2\},\qquad
+ \mu_*=\min_{j\in J}\frac{2^{B_j}}{3^j},\qquad
+ T=\frac{q^{L-\ell}}{6(q^L-1)}.
+\]
+Among all returns of length $L$ and weight $S$, the largest minimum
+strictly below $H$ is $H-T\mu_*$. The unique word up to rotation lowers
+$B_f$ by one at $f=L-\ell+j_*$, where $j_*$ minimizes the displayed ratio.
+Here $\ell\ge3$, $2\in J$, and $\mu_*\le8/9$. Unique factorization gives
+uniqueness of $j_*$. The word has least period $L$.
+\end{proposition}
+\begin{proof}
+Start with normalized prefixes. After the last
+deficiency, move the origin to the next strictly later multiple of
+$\ell$, allowing $L$ itself. The new origin has phase and deficit zero,
+so the deficits shift cyclically without change. There is now a
+deficiency in the last $\ell$ positions. If $d_{L-\ell}>0$, its cost
+in $H-y_0$ is at least $T$. Otherwise the first deficiency there is
+at offset $j\in J$ and costs $T\,2^{B_j}/3^j$. Thus the only possible
+word attaining the claimed value is the one stated. Its increments
+remain positive because the lowered prefix follows an increment of two.
+
+For this word $y_0=H-T\mu_*$. Write $K=1/[3(q^L-1)]$. In the balanced
+word the value at $i$ exceeds or equals $H$ by
+\[
+ K\sum_{j:\,\theta_j+\theta_i\ge1}q^j2^{-\theta_j}
+ \qquad(0\le j<L).
+\]
+At $i=f$, lowering $B_f$ by one leaves $B_{f+j}$ unchanged for
+$1\le j<L$. Thus $A_{f+j}-A_f=B_{f+j}-B_f+1\ge B_j+1$.
+For $i\ne f$ put
+$a=(f-i)\bmod L$ in $[0,L)$. The balanced
+value then decreases by $Kq^a2^{\theta_i-\theta_f}/2$. If $\theta_i=0$
+and $i>0$, then $i<f$ and this loss is $q^{-i}T\mu_*<T\mu_*$.
+For $\theta_i>0$ take the summand $j=L-i$ if $i<f$ and
+$j=L-i+L-\ell$ if $i>f$. In both cases $\theta_j=1-\theta_i$.
+The ratio of the loss to this summand is respectively
+$q^{f-L}2^{-\theta_f}<1$ or $\mu_*<1$. Thus the origin is the unique
+minimum, proving attainment and least period.
+\end{proof}
+
+For the example in the introduction, $j_*=2$ and the loss in the
+numerator is $236\,196$. The word has least period 13 by the
+proposition.
+
+\section{One deficient prefix}\label{sec:one}
+
+\begin{theorem}\label{thm:one}
+For $k=1$, with no restriction on $D$, we have
+\[
+                         \log G<14 L^{2/3}.
+\]
+In particular, the denominator of the second-largest minimum
+satisfies $\log b/\log\Delta\to1$.
+\end{theorem}
+
+\begin{proof}
+Use $\ell=L/D$, $s=S/D$ as above. The balanced numerator is
+a multiple of $\Delta/\Delta_0$ by geometric summation.
+The unique positive height is one, so the loss in this numerator
+is a product of powers of 2 and 3. Hence $\gcd(G,\Delta/\Delta_0)=1$
+and $G\mid\Delta_0$. We can assume $G>1$.
+
+Let $i$ be the deficient time reduced modulo $\ell$ and choose
+$1\le h<\ell$ with $hs\equiv1\pmod\ell$.
+In $\mathbb Z[1/6]$ modulo $\Delta_0$ one has
+\[
+ w_h^\ell=1/2,\qquad w_h^s=1/3,\qquad
+ w_j=w_h^{\,js\bmod\ell}.
+\]
+Indeed $hs=\ell B_h+1$ and $2^s3^{-\ell}\equiv1$.
+Multiplying the sum of the $D$ balanced blocks by $2(1-w_h)$
+and subtracting the single lost term gives
+\begin{equation}\label{eq:single}
+ 2(1-w_h)N/3^{L-1}\equiv D-(1-w_h)w_i\equiv0\pmod G .
+\end{equation}
+
+Put $M=\lfloor\ell^{1/3}\rfloor$. Pigeonholing the first $M^2+1$
+multiples of $(h,i)/\ell$ in $M^2$ squares gives $1\le m\le M^2$
+and integers $n_h,n_i$ with $|mj/\ell-n_j|\le1/M$ for $j=h,i$.
+Set
+\[
+ T=(2^s3^{-\ell})^{1/m},\qquad X_j=w_jT^{-n_j},\qquad
+ U=D-(1-X_h)X_i .
+\]
+The degree of $T$ is $m$. Taking norms of $T^m=2^s3^{-\ell}$
+in degree $e$ gives $m\mid es,e\ell$, whence $m\mid e$.
+
+We claim $U\ne0$. Write $X_j=2^{a'_j}3^{b'_j}$ with
+\[
+ a'_j=B_j-sn_j/m,\qquad b'_j=-j+\ell n_j/m,\qquad
+ \ell a'_j+s b'_j=-(js\bmod\ell).
+\]
+If $U=0$, then all conjugates of $X_h$ lie on two circles with
+centers 0 and 1, since both $|X_h|$ and $|1-X_h|=D/|X_i|$
+are unchanged by conjugation. Thus $X_h$ has degree at most two.
+Taking the norm of its $m$th power shows that $2a'_h,2b'_h$
+are integers. As $\ell\ge3$ and $\ell a'_h+s b'_h=-1$,
+the exponents are nonzero and have opposite signs.
+The valuations of $1-X_h$ above 2 and 3 are therefore the
+smaller of zero and the corresponding exponent. Both valuations
+of $X_i=D/(1-X_h)$ are nonnegative and at least one is positive.
+This contradicts $\ell a'_i+s b'_i\le0$.
+
+In the power basis the determinant of multiplication by $U$ is a
+multiple of $U$ in $\mathbb Z[1/6][T]$ by the adjugate identity.
+Specializing $T=1$ modulo $G$ in~\eqref{eq:single} shows that
+$G$ divides the numerator of this nonzero norm.
+Put $A=\ell/(mM)$. Since $|b'_j|\le A$ and
+$a'_j=-Rb'_j-\theta_j$, each conjugate of $U$ has modulus at
+most $(D+2)q^{2A}$. The valuations above 2 and 3 in rational
+normalization are at least $-2-2RA$ and $-2A$. Clearing these
+denominators gives
+\[
+ \log G\le m\log(4(D+2))+4R(\log2)\ell/M
+ \le \ell^{2/3}\big(\log(4(D+2))+16\log2\big).
+\]
+The last parenthesis divided by $D^{2/3}$ decreases for $D\ge1$
+and is less than 14 at $D=1$. Apply~\eqref{eq:logs} to finish.
+\end{proof}
+
+\section{Bounds in terms of the minimum}\label{sec:gap}
+In this section $L$ is the least period. No restriction is imposed on
+$D$. Write $X=\min(L,P)$, where $P=1/(2^R-3)>1$.
+The equality $q-1=1/(3P)$ will be useful.
+
+\subsection{Recovering an endpoint from a block}
+Set $h=\lceil\log_3(bP)\rceil$, $n=h+1$, and
+$Y=1/\max_j p_j=q(1-q^{-L})/(q-1)$.
+By~\eqref{eq:weighted}, $y_i<2P$ when $d_i=0$.
+If two such endpoints have identical preceding $h$ exponents of sum
+$u$, putting $x_i=by_i$ gives
+$2^u(x_i-x_{i'})=3^h(x_{i-h}-x_{i'-h})$.
+The difference of the two odd integers is divisible by $2\cdot3^h$
+and both lie in $(0,2bP)$. They coincide, so the endpoints agree
+modulo the least period.
+
+Call a window of $n$ prefix positions clean if all its deficits vanish.
+Its $h$ increments are fixed by the floors $\lfloor jR+\theta\rfloor$
+for $1\le j\le h$, with the starting phase $\theta\in[0,1)$.
+Each floor changes at most once, so at most $n$ endpoints are clean.
+Each deficiency spoils at most $n$ windows. Consequently
+\[
+ L\le(k+1)n,\qquad
+ bP>3^{L/(k+1)-2}.
+\]
+This gives an exponential bound for bounded $k$ without any assumption
+on $D$. A second bound depends directly on the relative loss.
+
+\begin{proposition}\label{prop:windows}
+For $\delta>0$ we have
+\[
+ 8\kappa\delta Z_{2n}\ge1,\qquad
+ bP>\frac{1}{9}\left(1+\frac{q-1}{8\kappa\delta}\right)^{\log3/(2\log q)} .
+\]
+\end{proposition}
+\begin{proof}
+If $L\le2n$ use $k\ge1$ and~\eqref{eq:loss}.
+Otherwise $p_{i+r}\le q^r p_i$ for $r\ge0$. The total weight of
+endpoints of unclean windows is at most $4\kappa\delta Z_n$.
+If $n\le Y/2$, it is also at least $1-n/Y\ge1/2$, proving the claim.
+
+If $n>Y/2$, the last $2n$ positions contain a deficiency, since
+otherwise they contain $n+1$ clean windows. Each of these positions
+has weight at least $q^{1-2n}/Y$. Thus
+\[
+ 4\kappa\delta Z_{2n}\ge\frac{1-q^{-2n}}{1-q^{-L}}\ge\frac12 .
+\]
+Indeed $q^{2n}\ge1+2n(q-1)>1+(1-q^{-L})$.
+Solving for $n$ and using $n<\log_3(bP)+2$ finishes the proof.
+\end{proof}
+
+\subsection{Counting the starts of runs}
+For any $h$ with $3^h\ge bP$, use endpoints $I=\{i:d_{i-h}=d_i=0\}$. Since
+each positive height costs $\beta_j>1/4$ and $p_{j+r}\le q^r p_j$ for $r\ge0$,
+\[
+ \sum_{i\in I}p_i\ge M=1-4\kappa\delta(1+q^h),\qquad
+ \sum_{i\in I}p_i e_i\le 2^R \kappa\delta Z_h,\quad
+ e_i=2^R\sum_{j=i-h+1}^{i}\beta_j.
+\]
+The $h$ floor increments have at most $h+1$ possible lists, since the partial
+floors $\lfloor jR+\theta\rfloor$ each change at most once as the starting
+phase varies. Given the list and the heights one recovers each actual
+increment by adding $d_{j-1}-d_j$ to its floor increment. Since $a_{j-1}\ge1$,
+a height can rise by at most one. A positive run must start at an increment of
+two and at height one. At a start $j$ the cost in $e_i$ is $2^{R-1-\theta_j}$
+with $0\le\theta_j<R-1$. Further positive heights cost more than $3/4$ each.
+
+For a run of length $r$, the last $r-1$ heights are encoded by the nonnegative
+integers $1+d_{j-1}-d_j$ there. They sum to at most $r-1$ by telescoping. This
+gives at most $\binom{2r-2}{r-1}$ choices.
+
+For $0<z<1$ with $4z^{3/4}<1$, a potential start $j$ contributes a factor at most
+\[
+              1+\frac{z^{\,2^{R-1-\theta_j}}}{\sqrt{1-4z^{3/4}}}
+\]
+to the count weighted by $z^{e_i}$. This is the central binomial series, with
+1 for no run. Allowing overlaps only increases the bound. For a fixed floor
+list the starting phases form an interval. All subsequent phases increase
+together within it, so take their limits at its upper endpoint to bound every
+factor simultaneously. If $\mathcal B$ bounds the sum of the logarithms of these
+factors for any list, Jensen's inequality and the uniqueness of the endpoint
+give, for $M>0$,
+\begin{equation}\label{eq:blocks}
+ M z^{\,2^R \kappa\delta Z_h/M}\le\sum_{i\in I}p_i z^{e_i}\le (h+1)e^{\mathcal B}/Y.
+\end{equation}
+For the lower bound use the weights $p_i/\sum_{l\in I}p_l$ on $I$
+and observe that $m z^{a/m}$ increases with $m$ for $a\ge0$.
+For the upper bound each endpoint has weight at most $1/Y$.
+
+Assume $X\ge10^8$. Then $R-1<0.585$, $2^R<3.000001$ and $Y\ge0.75X$ since
+$1/Y\le1/L+1/(3P)$. Also $0<53R-84<0.0031$. A block of 53 phases is a
+translated uniform grid with each point moved forward by less than $0.0031$.
+Indeed use step $84/53$ and add the drift $j(R-84/53)$ for $0\le j<53$. Thus
+any arc of length $v$ contains at most $1+53(v+0.0031)$ points, including at
+limiting phases. In increasing order the phases are at least $j/53-0.0031$
+starting with $j=0$. Averaging these blocks with starting weights $p_i$ gives
+a mean of $2^{-\theta}$ at least $q^{-52} \kappa$, since $p_i\ge q^{-j}p_{i+j}$ for
+each shift $j$. Hence
+\[
+                 \kappa\le \frac{q^{52}2^{0.0031}}{106(1-2^{-1/53})}<0.728.
+\]
+In each block there are at most 32 possible starts. Sort the distances
+$R-1-\theta_j$ of the eligible positions from zero. By the same arc bound they
+are at least $u_i=\max(0,i/53-0.0031)$ in order, starting at $i=0$. A partial
+last block satisfies the same bound by extension. Thus at $z=0.036$ we may
+take
+\[
+ \mathcal B=(h/53+1)J,\qquad
+ J=\sum_{i=0}^{31}\log\left(1+\frac{z^{\,2^{u_i}}}{\sqrt{1-4z^{3/4}}}\right)
+    <0.724 .
+\]
+For the first range below we also use the simpler bound
+$\mathcal B=(0.585h+1)\log(1+z/(1-4z^{3/4}))$, obtained by counting increments of two
+and charging each start at least one.
+
+\paragraph{Finite bounds.} For each row below, $X\ge10^8$ and
+$\delta\le\varepsilon$ imply $b>X^a/P$. The last column is a lower
+bound for the margin in the following calculation.
+\[
+ \begin{array}{ccc}
+ \varepsilon & a & \mbox{margin}\\ \hline
+ 0.01000 & 7 & 0.534\\
+ 0.00500 & 12 & 1.021\\
+ 0.00200 & 26 & 0.466\\
+ 0.00100 & 45 & 0.461\\
+ 0.00050 & 78 & 0.455\\
+ 0.00020 & 160 & 0.583\\
+ 0.00010 & 280 & 0.532\\
+ 0.00005 & 490 & 0.499\\
+ 0.00001 & 1800 & 0.428
+ \end{array}
+\]
+
+Suppose $bP\le X^a$ in that row. Take $z=3.5\varepsilon$,
+$h=\lceil a\log X/\log3\rceil$, $H_0=1+a\log X/\log3$.
+Then $h\le H_0$, $q^h\le\exp(H_0/(3X))<1.001$ and
+$2^R<3.000001$. Put $m_0=1-4(0.728)\varepsilon(2.001)\le M$.
+Inequality~\eqref{eq:blocks} implies $A\le \mathcal B_0$, where
+\[
+ A=\log\frac{0.75m_0 X}{H_0+1},
+\]
+\[
+ \mathcal B_0=(0.585 H_0+1)\log\left(1+\frac{z}{1-4z^{3/4}}\right)
+ +\frac{3.000001(0.728)\varepsilon(1.001)H_0}{m_0}\log(1/z).
+\]
+Here $R-1<0.585$ and $Z_h\le1.001 H_0$. Direct substitution gives
+the tabulated lower bounds for $A-\mathcal B_0$ at $10^8$. The difference
+increases thereafter. With respect to $\log X$, the derivative of $A$
+exceeds $0.945$ and the constant derivative of $\mathcal B_0$ is less than $0.684$
+in every row.
+
+\subsection{The gap for integer cycles}
+\begin{theorem}\label{thm:integer}
+For a nontrivial positive integer cycle of least period $L$ under the accelerated map,
+every maximizing cut gives
+\[
+                     x_{\min}<0.992H,\qquad k>L/64.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose $bP\le X^a$ and $\delta\le\epsilon$. Take
+$h=\lceil a\log X/\log3\rceil$, $U=1+a\log X/\log3$ and
+$m=1-4(0.728)\epsilon(2.001)$. In both rows below,
+$q^h\le e^{U/(3X)}<1.001$. Since $\kappa<0.728$, we have
+$M\ge m$ and $Z_h\le1.001U$. Inequality~\eqref{eq:blocks} requires
+\[
+ \log\frac{0.75m X}{U+1}\ \le\
+ \mathcal B(U)+\frac{3.000001(0.728)\epsilon(1.001)U}{m}\log(1/z).
+\]
+Use the simpler bound for $\mathcal B$ in the first row and
+$\mathcal B(U)\le0.724(U/53+1)$ in the second. The last column
+bounds the left side minus the right side from below at the threshold.
+\[
+\begin{array}{ccccc}
+ X\mbox{ from}&a&\epsilon&z&\mbox{margin}\\ \hline
+ 10^8&7&0.010&0.035&0.534\\
+ 10^{240}&14.32&0.008&0.036&4.940
+\end{array}
+\]
+The respective derivatives in $\log X$ on the left exceed $0.946$ and $0.998$
+and increase. Those on the right are constant and below $0.684$ and $0.973$.
+Thus both rows give contradictions.
+
+\emph{Counting positive heights directly.} Use uniform weights $1/L$, charging
+one per positive height. If $k/L\le p=1/64$, the mass of $I$ is at least
+$m'=1-2p$ and the mean block count before conditioning is at most $hp$. The
+same argument with $z=1/40$ requires, if $P\le L^a$ and $b=1$,
+\[
+ \log\frac{m'L}{U+1}\le
+ (0.585U+1)\log\left(1+\frac{z}{\sqrt{1-4z}}\right)
+       +\frac{pU}{m'}\log(1/z),
+\]
+now using $U=1+a\log L/\log3$. At the same thresholds for $L$ the margins
+exceed $4.73$ and $5.42$, with right derivatives below $0.477$ and $0.974$.
+Both differences increase.
+
+\emph{Integer inputs.} In Simons and de Weger~\cite{simons} the odd count $K$
+is our $L$ and the total $K+L$ there is our $S$. Section 1.3, Corollary 2 and
+Lemma 12 give, for every nontrivial cycle, independently of the number of
+local minima,
+\[
+ x_{\min}>301\cdot2^{50},\quad L>2.2564\cdot10^8,\quad
+ \Lambda=S\log2-L\log3>e^{-13.3(0.46057+\log L)} .
+\]
+The product identity $2^S=\prod_i(3+1/y_i)$ implies $\alpha<R<2$ and
+$P>x_{\min}$. Since $P=1/[3(e^{\Lambda/L}-1)]$ and
+$e^{13.3\cdot0.46057}/3=152.47013\ldots<153$, we have
+$P<L/(3\Lambda)<153L^{14.3}$.
+
+For $10^8\le L<10^{240}$ we have $P<L^7$. Use these convergents $u_n/v_n$ of
+$\alpha$, starting with $u_0/v_0=1$.
+\[
+\begin{array}{ccc}
+ L\mbox{ range}&n&\mbox{denominator bounds}\\ \hline
+ 10^8\le L<10^{43}&91&2\cdot10^{43}<v_n<10^{48}\\
+ 10^{43}\le L<10^{240}&468&2\cdot10^{240}<v_n<10^{258}
+\end{array}
+\]
+In each range $2L<v_n<L^6$, so $S/L\ne u_n/v_n$ and
+\[
+ R-\alpha\ge 1/(Lv_n)-|\alpha-u_n/v_n|>1/(2Lv_n).
+\]
+Hence $P<L/(3\Lambda)<2Lv_n/(3\log2)<L^7$. The companion script certifies both
+convergents using integer bounds for the logarithms from the series
+$2\sum_{j\ge0}r^{-2j-1}/(2j+1)$ at $r=2,3$. At $L\ge10^{240}$ we have
+$P<153L^{14.3}<L^{14.32}$.
+
+Apply the count test with the indicated exponent in each range. For the
+minimum test use the same cases if $X=L$. If $X=P$ then $bP=X\le X^7$ and the
+first row applies directly. This proves both assertions.
+\end{proof}
+
+\subsection{As the gap tends to zero}\label{sec:asymptotic}
+Suppose $X\to\infty$, $\delta\to0$.
+Then $Y$ is comparable to $X$ and $\log P=O(\log X)$ by~\eqref{eq:logs}.
+Moreover $\kappa\to \kappa_\infty=1/(2\log2)$. Indeed for each fixed nonzero integer
+$m$ the weighted mean of $\exp(2\pi i m jR)$ equals
+$(q-1)/(q\exp(2\pi i m R)-1)$ by geometric summation. This tends to
+zero since $R$ tends to the irrational number $\log_2 3$. Weyl's
+criterion gives the integral of $2^{-\theta}$ over $[0,1]$.
+
+\begin{proposition}\label{prop:asymptotic}
+For $\delta Y\to\infty$ we have
+\[
+ \log b\ge\left(\frac{2\log2\,\log3}{3}-o(1)\right)
+ \frac{\max\{\log(1/\delta),\,\log(Y\delta)\}}{\delta\log(1/\delta)} .
+\]
+For $\delta Y=O(1)$ we have $\log b\gg Y$. In either case
+$\log b/\log X\to\infty$.
+\end{proposition}
+\begin{proof}
+In the first case write $B$ for the last fraction, excluding its coefficient. It suffices to
+consider $h=\lceil\log_3(bP)\rceil=O(B)$, since $B/\log Y\to\infty$.
+Then $h=o(Y)$, $q^h=1+o(1)$, and $Z_h\sim h$. Unclean windows have
+weight at most $4\kappa\delta q^h+2^R\kappa\delta Z_h$ by charging the initial
+position or the first run start. Clean windows weigh at most $(h+1)/Y$.
+Hence $h\ge(1-o(1))/(3\kappa_\infty\delta)$.
+
+When $\log(Y\delta)\ge\log(1/\delta)$, apply~\eqref{eq:blocks} with
+$z=\delta$. The first term on the right is $O(h\delta)$ and the second
+is at most $(3\kappa_\infty+o(1))h\delta\log(1/\delta)$. The left side is at least
+$(1-o(1))\log(Y\delta)$ because
+$\log(\delta(h+1))\le O(1)+\log\log(Y\delta)$. This completes the
+claimed bound, using $\log P=o(B)$.
+
+If $\delta Y=O(1)$, Proposition~\ref{prop:windows} gives $\log b\gg Y$ for $\delta>0$,
+since $q-1=O(1/Y)$ and $\log(1+u)\ge u/(1+u)$ for $u\ge0$.
+Use the exact denominator if $\delta=0$. These cases imply
+$\log b/\log X\to\infty$ for every such sequence, by passage to
+subsequences. For example, if $\delta\sim1/\log X$ then
+$\log b\ge(0.5076-o(1))(\log X)^2/\log\log X$.
+\end{proof}
+
+\subsection{A family with large cancellation}\label{sec:large}
+Take upper continued-fraction
+convergents $s/\ell$ to $\log_2 3$. Let $p=\lfloor\ell^{1/3}\rfloor$,
+$r=p+1$, $D=pr$, $L=D\ell$ and $S=Ds$. Then $q^L\to1$ because
+$0<s/\ell-\log_2 3<1/\ell^2$. In a balanced block take the two
+offsets $u,v$ with ranks $js\bmod\ell$ equal to $s-\ell-1$ and
+$s-\ell-2$, respectively. Both are preceded by an increment of two
+for large $\ell$.
+
+Lower the balanced prefix by one at $u+a\ell$ for $p\mid a$ and at
+$v+a\ell$ for $r\mid a$, with $0\le a<D$. All increments stay positive.
+Every period is a multiple of $\ell$ by the mean slope. A shift by
+whole blocks must preserve the deficits because block boundary prefixes
+are unchanged. It must therefore be a multiple of both $p$ and $r$
+in block units. The period is exactly $L$.
+
+The deficit count is $k=p+r$. Each nonzero $\beta_j$ tends uniformly to
+$1/3$, and $p_j=(1+o(1))/L$ uniformly. Thus
+\[
+ \delta\sim\frac{p+r}{3\kappa_\infty L}.
+\]
+Indeed~\eqref{eq:loss} gives the lower bound. At any rotation $i$, the ratio
+of the actual value to the balanced value is
+$2^{d_i}(1-\sum_j p_{j-i} \beta_j/\sum_j p_{j-i}2^{-\theta_j})$,
+with cyclic indices. This gives the matching upper bound for the loss.
+
+Put $V=2^s/3^\ell$ and $U_j=2^{B_j}/3^j$. The example has
+\[
+ y_0=H-\frac{U_u}{6(V^p-1)}-\frac{U_v}{6(V^r-1)} .
+\]
+This follows by summing the geometric series over each of the two
+progressions, using $\Delta=3^L(V^D-1)$. Since $b$ is coprime to 6,
+it divides $\operatorname{lcm}(2^{ps}-3^{p\ell},2^{rs}-3^{r\ell})$.
+The balanced denominator $\Delta_0$ already divides both entries.
+Consequently
+\[
+ \log b\le (p+r)s\log2,\qquad
+ \frac{\log b}{\log\Delta}\longrightarrow0 .
+\]
+For $c_*=2\log2\,\log3/3$ this bound and Proposition~\ref{prop:asymptotic} give
+\[
+ c_*\le\liminf\delta\log b\le\limsup\delta\log b\le4c_* .
+\]
+Here $\delta Y\to\infty$, $\delta$ has order $L^{-4/5}$, and
+$\log b$ has order $1/\delta$. This proves that a uniform improvement
+to growth faster than $\exp(C/\delta)$ for every fixed $C$ is
+impossible even as $R\to\log_2 3$. The factor four between the constants
+remains open for this comparison.
+
+\section{The proportion of exceptional profiles}\label{sec:typical}
+
+\begin{theorem}\label{thm:typical}
+Choose uniformly among the normalized profiles with specified $L,S,k$, $1\le
+k=o(L)$. For any fixed $0<\varepsilon<1$, put $r=\lceil8/\varepsilon^2\rceil$.
+Then
+\[
+ \Pr\{\log G\ge\varepsilon\log\Delta\}
+ \le \exp\left(-\frac{k}{r}\log(L/k)+O_\varepsilon(k)\right).
+\]
+There is no restriction on $D$. For $D=1$ this is also uniform counting up to
+cyclic rotation. For $D>1$ each distinct normalized profile counts once, even
+when several come from the same cyclic word.
+\end{theorem}
+
+\begin{proof}
+Call a profile bad if it satisfies the displayed event. Partition
+$0,\ldots,L-1$ into $r$ consecutive blocks of lengths at most $\lceil
+L/r\rceil$. Fix the exterior of one block of length $n$ starting at $a$. For
+any two distinct fillings the difference $N-N'$ is nonzero by the first
+differing power of two. More precisely, after division by $2^{B_a-k}3^{L-a-n}$
+its absolute value is a positive integer less than
+\[
+             2^k\sum_{i=0}^{n-1}3^{n-1-i}4^i<2^k4^n .
+\]
+Here $B_{a+i}-B_a\le2i$ and $0\le d_j\le k$. The divided factors are units
+modulo $\Delta$, even if $B_a-k<0$. Consequently
+\[
+ \log\gcd(G,G')\le k\log2+n\log4
+                 \le(\varepsilon^2/2)\log\Delta
+\]
+for large $L$ by~\eqref{eq:logs}.
+
+Give each prime power $p^u\mid\Delta$, $u\ge1$, weight $\log p$. The total
+weight is $\log\Delta$. If $z$ bad fillings share this exterior, sum their
+divisor indicators on this weighted set. Normalize the weights to total one
+and let $W$ be the mean of that sum. By Cauchy--Schwarz,
+\[
+ z\varepsilon\le W,\qquad
+ W^2\le W+z(z-1)\varepsilon^2/2\le W+W^2/2.
+\]
+Thus $W\le2$ and $z\le2/\varepsilon$.
+
+Every bad profile has a block with at least $k/r$ deficiencies. To specify its
+exterior, choose the $j\le k-k/r$ exterior positive positions and record
+$1+d_{i-1}-d_i$ at each. These nonnegative integers sum to at most $k$ by
+telescoping on the full positive runs. Record also the final interior height
+to restart decoding. Thus there are at most $(k+1)4^k\sum_{j\le k-k/r}\binom
+Lj$ exteriors per block. There are at least $\binom{S-L-1}{k}$ normalized
+profiles, by lowering any $k$ prefixes after balanced increments of two.
+Divide the two counts, including the factor $2r/\varepsilon$, and use
+$S-L-1>L/2$ for large $L$ and the elementary binomial bounds. This gives the
+assertion.
+\end{proof}
+
+\section{A comparison of two rotations}\label{sec:comparison}
+We now assume $D=1$ until Section~\ref{sec:repeated}.
+The counts above do not decide the question for an individual word.
+For this purpose we subtract a rotation of the same numerator.
+We can evaluate elements of $\mathcal R=\mathbb Z[1/6]$ modulo
+every divisor of $\Delta$.
+
+Take $1\le h<L$ with $hS\equiv1\pmod L$. Since $w_{j+L}=Qw_j$ and $Q\equiv1\pmod\Delta$, the comparison
+\[
+ F=\sum_{i=0}^{L-1}c_iw_i,\qquad
+ c_iw_i=3^{-i}\big(2^{A_i}-2^{B_h+A_{i-h}}\big)
+\]
+is congruent to $(1-w_h)N/3^{L-1}$ modulo $\Delta$. In particular $G\mid F$.
+Write $I=\{i:c_i\ne0\}$ and $t=|I|$. Writing $[\cdot]$ for the indicator of a
+condition, we have $B_h+B_{i-h}=B_i-[i=0]$ on this period. Thus $0\in I$,
+$t\le2k+1$, $|c_i|\le1$ and $2^{H_*+1}c_i$ is integral.
+
+Extend $c_i$ periodically. For every $i$ with $c_i\ne0$,
+\[
+               v_2(c_iw_i)=\min(A_i,B_h+A_{i-h}).
+\]
+Both sequences inside the minimum increase strictly. Hence any nonempty finite
+sum of these nonzero terms at distinct integer indices is nonzero.
+
+\subsection{Translating a pattern}
+Call $r_j=jS\bmod L$ the rank of time $j$, taking representatives
+in $[0,L)$. Write $e_{r_j}=d_j$, $N_e=N$ and $G_e=G$. The occupied
+ranks are those with $e_r>0$. Translating a template by $u$ adds $u$
+to each rank modulo $L$, hence $hu$ to each time. We require the
+resulting profile to be admissible, including $e_0=0$.
+As in~\eqref{eq:single}, $x=w_h$ satisfies
+\[
+ x^L=1/2,\qquad x^S=1/3,\qquad x^{r_j}=w_j\pmod\Delta .
+\]
+Both $x$ and $1-x$ are units. The comparison residue of $e$ is
+\begin{equation}\label{eq:Fe}
+ F_e=(1-x)\sum_{r=0}^{L-1}2^{-e_r}x^r
+  =\tfrac12-(1-x)\sum_{r=0}^{L-1}(1-2^{-e_r})x^r
+  \equiv F\pmod\Delta .
+\end{equation}
+In particular $G_e=\gcd(\Delta,F_e)$. The support in ordinary time is
+\[
+ I=\{0\}\cup\{0<j<L:e_{r_j}\ne e_{r_j-1}\}.
+\]
+A run of equal heights in rank order therefore contributes only at
+its boundaries.
+
+\subsection{A norm on a short arc}
+For a sum $U=\sum_{0\le j<L}u_jw_j$ let $2^E u_j\in\mathbb Z$ with $E\ge0$
+integral and put $V=1+\sum_j |u_j|$. Choose a positive integer $m$. Assume the
+occupied positions $mj/L$ modulo one lie in $[a,b_0]$ modulo one, of length
+$\lambda=b_0-a<1$. Choose $n_j\in\mathbb Z$ so $mj/L-n_j$ is in this interval.
+Set
+\[
+              T=Q^{1/m}>0,\qquad
+              \widetilde U=\sum_j u_j w_j T^{-n_j}.
+\]
+
+\begin{lemma}\label{lem:arc}
+If $g\mid\Delta$, $g\mid U$ and $\widetilde U\ne0$, then
+\[
+                \log g\le\lambda s_0+
+                          m\big((E+1)\log2+\log V\big).
+\]
+If $U\not\equiv0\pmod\Delta$, its lift is nonzero.
+
+If $6^Eu_j$ is integral instead, add $m E\log3$ to the bound.
+\end{lemma}
+\begin{proof}
+The degree of $T$ is $m$. Taking norms in $T^m=Q$ in a field of degree
+$e=[\mathbb Q(T):\mathbb Q]$ gives $m\mid eS,eL$, hence $m\mid e$. The norm of
+the lift is its multiplication determinant in the basis $1,T,\ldots,T^{m-1}$.
+In $\mathbb Z[1/6][T]$ this determinant is a multiple of the lift by the
+adjugate identity. Specialization at $T=1$ is valid modulo $\Delta$ since
+$Q\equiv1$, proving both the divisibility by $g$ and the last assertion.
+Negative powers are allowed since $Q$ is a unit.
+
+Put $\ell'=L/m$ and $z_j=j-\ell' n_j$. At each conjugate the factor $w_jT^{-n_j}$ is a root of unity times
+\[
+                       2^{Rz_j-\{jR\}}3^{-z_j},
+                    \qquad a\ell'\le z_j\le b_0\ell' .
+\]
+Consequently the lift has absolute value at most $Vq^{b_0\ell'}$ at each
+complex embedding. Its valuations above 2 and 3 in rational normalization are
+at least $Ra\ell'-1-E$ and $-b_0\ell'$. Removing the factors of 2 and 3 from
+the nonzero determinant gives an integer in absolute value divisible by $g$
+with logarithm at most
+\[
+ L(b_0\log q-Ra\log2+b_0\log3)
+                    +m\big((E+1)\log2+\log V\big).
+\]
+The parenthesis multiplying $L$ equals $\lambda R\log2$. In the second case
+each lower bound at 3 decreases by $E$.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+If $\Delta\mid U$, cutting the cyclic time order at a gap larger
+than a sufficiently large absolute constant times $E+\log V+\log L$
+gives an exactly vanishing rational lift. It splits into vanishing
+sums at each other gap of this size. For dyadic coefficients it
+suffices for an interior gap from $u$ to $v$ that
+$R(v-u)>E+1+\log_2 V$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:arc} with $m=1$, $g=\Delta$ and~\eqref{eq:logs}.
+A gap of length $l$ saves $Rl\log2$ in the norm estimate. In the
+lift each term now has the form $u_jw_z$ with $z\equiv j\bmod L$.
+For dyadic coefficients multiply by $2^E3^u$. The part up to $u$
+is dyadic of modulus at most $2^{E+Ru}V$. If nonzero its 2-adic
+valuation is at most $E+Ru+\log_2 V$. Every later term has
+valuation at least $Rv-1$. Thus both parts vanish. With denominators
+dividing $6^E$ use $6^E3^u$ instead, at a cost of $E\log_2 3$.
+The same arguments apply to lists with repetitions, counting all
+absolute values before collection.
+\end{proof}
+
+The lift of $F$ never vanishes. In fact, for any integers $n_j$,
+in the coefficient of $T^{-i}$ in the basis
+$1,T^{-1},\ldots,T^{1-m}$, the indices with $n_j\equiv i\bmod m$
+become $z=j-L(n_j-i)/m$. These are distinct integers and the terms
+are $c_jw_z$. The strict valuation ordering proves the assertion.
+The same reasoning works for an arbitrary rotation difference
+$1\le h'<L$ replacing $h$. In that case $B_{h'}+B_{-h'}=-1$,
+so time zero is again occupied.
+
+\begin{corollary}\label{cor:small}
+If $t=o(\log(L/B_F))$ and $L/B_F\to\infty$, where
+$B_F=H_*+2+\lceil\log(2t)\rceil$, then $\log G=o(L)$.
+In particular this holds for $k=o(\log L)$.
+It also holds when the deficiencies lie in a fixed number of
+cyclic intervals of total length $o(L)$.
+\end{corollary}
+\begin{proof}
+Write $\|\cdot\|$ for distance to the nearest integer. Choose
+$M\to\infty$ with $B_F M^t<L$. Pigeonholing in $t-1$ coordinates
+gives $1\le m\le M^{t-1}$ with $\|mj/L\|\le1/M$ for $j\in I$.
+Lemma~\ref{lem:arc} gives $\log G\ll L/M$.
+For $c$ intervals of length at most $w$ approximate their starting
+times and $h$, all divided by $L$, to within $1/M$ by the same
+argument with $m\le M^{c+1}$. Choose $M\to\infty$ so that
+$(w+B_F)M^{c+2}<L$. The support lies in the intervals, their shifts
+by $h$ and $\{0\}$. Thus $\|mj/L\|\le3/M$ throughout $I$.
+\end{proof}
+
+\section{A uniform bound for logarithmically many deficiencies}\label{sec:uniform}
+
+\begin{theorem}\label{thm:uniform}
+Suppose $\gcd(L,S)=1$ and $\log_2 3<R<2$. For every fixed $C>0$
+and all sufficiently large $L$,
+\[
+ k\le C\log L\quad\Longrightarrow\quad b\ge\Delta^{\eta(C)},
+ \qquad \eta(C)\gg\frac{1}{(1+C)^4\log^2(2+C)}.
+\]
+More generally, if $H_*\le L^{1/16}$ and $t\le L^{1/1000}$, then
+\[
+ \frac{\log b}{\log\Delta}\gg\frac{1}{A^4\log^2(2A)},
+ \qquad A=\max(1,t/\log L).
+\]
+The implied constants are absolute.
+\end{theorem}
+
+\emph{Proof outline.} We choose a multiplier that sends the indices
+in $I_0$, those admitting many disjoint approximate additive relations,
+close to zero on the circle. If some index remains far from zero, we
+use its translates to mark clusters and apply Lemma~\ref{uni:rank}
+to find independent columns of lifted cluster sums. Averaging gives
+an arc meeting only a few cells, and the pigeonhole principle lets us
+cancel these cells while independence preserves a nonzero cluster sum.
+The complementary arc then gives the saving in Lemma~\ref{lem:arc}.
+
+\subsection{A rank estimate}
+
+The scaling argument for design matrices in~\cite{dsw} suggests
+the following estimate, which allows some pairs of columns to share
+many rows.
+
+\begin{lemma}\label{uni:rank}
+Let $M$ be a real $n$ by $n$ matrix with nonzero diagonal. Call two
+distinct columns partners if both are nonzero in more than $K_0$
+common rows. In each row suppose that every nonzero column has at
+most $D_0$ partners nonzero there. Then
+\[
+ \operatorname{rank} M\ge n/(1+K_0+D_0).
+\]
+\end{lemma}
+
+\begin{proof}
+For $\epsilon>0$ minimize $f(x)+\epsilon\|x\|_2^2$ on $\mathbb R^n$,
+where
+\[
+ f(x)=\sum_i\log\left(\sum_j |M_{ij}|^2e^{x_j}\right)-\sum_j x_j.
+\]
+The diagonal gives $f(x)\ge\sum_i\log|M_{ii}|^2$. Thus a minimum
+exists and comparison with the value at zero gives
+$\|x\|_2=O_M(\epsilon^{-1/2})$ there. Scale column $j$ by $e^{x_j/2}$
+and normalize each row to Euclidean norm one. The squared norm of
+column $j$ becomes $1+\partial_j f(x)=1-2\epsilon x_j$. Taking a
+subsequential limit as $\epsilon\to0$ gives a matrix $Z$ with unit
+row and column norms. Zero entries and vanishing minors persist.
+
+In the sum of squares of the entries of $Z^{\top}Z$ the diagonal
+contributes $n$. For ordered pairs of distinct columns that are not
+partners, Cauchy--Schwarz bounds the total by
+$K_0\sum_i(\sum_j |Z_{ij}|^2)^2=K_0 n$. For partners $j,j'$ the
+squared inner product is at most the sum of $|Z_{ij}|^2$ over the
+common rows in $M$, since column $j'$ has norm one. Each summand is
+counted at most $D_0$ times, giving at most $D_0 n$. The trace is
+$n$. Applying Cauchy--Schwarz to the nonzero eigenvalues gives the
+claimed lower bound for $\operatorname{rank} Z$ and hence for
+$\operatorname{rank} M$.
+\end{proof}
+
+\subsection{Choosing the multiplier and the translates}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+We prove the quantitative assertion. Write $|x|_L$ for distance to
+$L\mathbb Z$ and $\|x\|$ for distance to $\mathbb Z$. Put
+\[
+ M_0=L^{1/4},\qquad \tau=(1000A)^{-1},\qquad
+ D_1=\lceil\tau^{-3}\log(1/\tau)\rceil.
+\]
+For $i\in I$ consider triples $(j,a,b')$ of distinct elements of
+$I\setminus\{i\}$ satisfying
+\[
+                   |i-j-a+b'|_L\le M_0.
+\]
+Put $i$ in $I_0$ if it admits $D_1$ such triples with pairwise disjoint
+sets of entries. Otherwise the union $T_i$ of a maximal disjoint
+family has size at most $3D_1$ and meets every such triple.
+
+Sample the elements of $I$ independently with probability $\tau$.
+Add every $i\in I_0$ with no triple wholly in the sample. The expected
+size is at most
+\[
+ t\big(\tau+(1-\tau^3)^{D_1}\big)\le2\tau t\le(\log L)/500.
+\]
+Take a resulting set $\mathcal T$ no larger than this. Placing the first
+$256^{|\mathcal T|}+1$ multiples of $(i/L)_{i\in \mathcal T}$ into boxes of side
+$1/256$ modulo one gives a difference $1\le m\le256^{|\mathcal T|}\le L^{1/16}$
+with $\|mi/L\|\le1/256$ on $\mathcal T$. Thus on $I_0$ we have
+$\|mi/L\|\le3/256+mM_0/L<1/64$.
+
+If $\|mi/L\|\le1/8$ on $I$, Lemma~\ref{lem:arc} applied to $F$
+gives $\log G\le s_0/4+o(L)$ by nonvanishing of its lift, which
+suffices. Otherwise fix $i_*\in I$ with $\|mi_*/L\|>1/8$.
+
+\medskip
+\noindent\emph{A set of translates.}
+Let $N_M(E)$ be the maximum size of a subset of $E\subseteq
+\mathbb Z/L\mathbb Z$ with pairwise circular distances at least $M$.
+Write $dI$ for sums of $d$ elements of $I$ with repetition,
+including $0I=\{0\}$. These sets are nested since $0\in I$. Put
+\[
+ \Lambda=10\log(100A),\quad \rho_0=e^{-\Lambda},\quad
+ J=\left\lfloor\frac{\log L}{16\Lambda}\right\rfloor,\quad
+ M_d=M_0\rho_0^d,\quad K=e(1+32\Lambda A).
+\]
+Since $A\le L^{1/1000}$ we have $J\ge(\log L)/(32\Lambda)\ge1$
+for large $L$, and $M_J\ge L^{3/16}$. Here $\log K\le\Lambda/2$
+and $306K\rho_0<1/512$ for $A\ge1$. Counting multisets gives
+\[
+ |JI|\le\binom{t+J}{J}\le\big(e(1+t/J)\big)^J\le K^J\le L^{1/32}.
+\]
+Telescoping gives some $0\le d<J$ with
+$N_{M_{d+1}}((d+1)I)\le K N_{M_d}(dI)$.
+Take $M=M_d$, $W=M_{d+1}=\rho_0 M$ and a largest $M$-separated
+subset $P_0$ of $dI$, of size $n$. Thus $Y=P_0+I$ has size at most
+$L^{1/32}$. A maximal $W$-separated subset of $(d+1)I$ gives a
+cover of $Y$ by at most $Kn$ circular intervals of radius $W$.
+
+Keep at least $n/256$ shifts $p$ whose $mp/L$ lie in the same one
+of 256 equal bins modulo one. Cut $Y$ at all cyclic gaps greater
+than $100W$, calling each resulting group a cluster. Their lengths,
+measured from first to last point, sum to at most $102KnW$.
+Indeed the clockwise intervals $[y,y+100W]$ for $y\in Y$ cover
+the clusters and are contained in the original cover extended by
+$100W$ to the right. Each cluster of length $l\ge M/2$ contains
+at most $1+l/M\le3l/M$ marks $p+i_*$. Discarding the corresponding
+shifts costs at most $306K\rho_0 n$. The remaining set $P$ has
+at least $n/512$ shifts, with marks in distinct clusters of length
+less than $M/2$.
+
+\medskip
+\noindent\emph{The matrix of cluster sums.}
+For each $p\in P$ take the translate $w_p F$ modulo $\Delta$. In terms of the
+$w_j$, a summand at $j=p+i\bmod L$ has coefficient
+\[
+                  c_i\,2^{B_p+B_i-B_{p+i}}\in\{c_i,c_i/2\}.
+\]
+The power of $Q$ from reducing $p+i$ disappears modulo $\Delta$. More
+precisely, when lifting a row to integer positions $z\equiv p+i\pmod L$, this
+term becomes $w_p c_{z-p}w_{z-p}$ by periodicity of the coefficients and the
+floor difference.
+
+Form a square matrix with columns the shifts in $P$ and rows their marked
+clusters. Each entry is the sum of the translated terms in that cluster,
+lifted in its circular order. A nonempty entry is nonzero by the strictly
+increasing valuations of the terms of $F$. In particular the diagonal is
+nonzero.
+
+Choose one label $i$ from each nonempty entry, so $p+i$ lies in its row. In
+each column the chosen labels are distinct. In each row they are distinct too,
+by $M$-separation. Every chosen $i$ satisfies
+\[
+                   \|mi/L\|\ge\|mi_*/L\|-1/256-mM/(2L)>1/64 .
+\]
+Indeed the row contains some $p_0+i_*$ and $p_0,p$ were in the same bin. Thus
+$i$ lies outside $I_0$ and has a set $T_i$.
+
+Suppose columns $p,p'$ share more than $6D_1+4$ nonempty rows. In one such row
+let the labels be $i,j$. In another shared row with labels $a,b'$ the two
+differences give
+\[
+             |i-j-a+b'|_L\le |p+i-p'-j|_L+|p+a-p'-b'|_L<M .
+\]
+Across shared rows, each label appears at most twice, once per column. Some
+shared row therefore has both $a,b'$ outside $T_i\cup\{i,j\}$. The triple
+$(j,a,b')$ must meet $T_i$, so $j\in T_i$. For a fixed row and column $p$, the
+distinct labels $j$ of its partners consequently number at most $3D_1$.
+
+Lemma~\ref{uni:rank} with $K_0=6D_1+4$, $D_0=3D_1$ now supplies $r$ independent columns, where
+\[
+                         r\ge \frac{n}{512(9D_1+5)}.
+\]
+The argument uses only the locations of nonzero entries and works even when $Q$ is exponentially large.
+
+\medskip
+\noindent\emph{Removing an arc.}
+Use just the $r$ independent columns. Assign every point of $Y$ to one
+covering interval of radius $W$. The nonempty assigned sets will be called
+cells. Each lies in a single cluster, since $2W<100W$. Set
+\[
+                \gamma=\frac{1}{100\cdot512(9D_1+5)K}.
+\]
+In particular $\gamma\gg A^{-4}\log^{-2}(2A)$ and $\gamma\ge L^{-1/100}$ for all sufficiently large $L$.
+
+Take an arc of length $\gamma$ with uniformly random starting point in
+$\mathbb R/\mathbb Z$. A cell is hit if some $my/L$ from that cell lies in the
+arc. The expected number hit is at most
+\[
+                    Kn(\gamma+2mW/L)\le 2Kn\gamma\le r/50 .
+\]
+Fix such an arc with at most $r/50$ hit cells, avoiding endpoints at occupied positions.
+
+Form an integer linear combination of the $r$ columns. For each hit cell
+require its sum to vanish after lifting the indices within distance $W$ of the
+integer center $z$ of its covering interval. Divide the sum by $w_z$ and
+multiply by
+\[
+                        2^{H_*+3+\lceil2W\rceil}3^{\lceil W\rceil}.
+\]
+The result has integer coefficients. Indeed the original dyadic coefficients
+have denominator at most $2^{H_*+2}$ and the floor exponents differ by at most
+$2W+1$. Each integer coefficient has absolute value at most
+\[
+            t\,2^{H_*+4+\lceil2W\rceil+2W}\,3^{2\lceil W\rceil}\le e^{6W},
+\]
+since $H_*+\log t=o(W)$.
+
+For inputs from $\{0,\ldots,\lfloor e^W\rfloor\}^r$, each equation has at most
+$e^{8W}$ possible values, since $\log r=o(W)$. There are at least $e^{rW}$
+inputs and at most $e^{8Wr/50}$ outputs. Subtract two inputs with the same
+output. This produces integers $\lambda_p$, not all zero, with $|\lambda_p|\le
+e^W$ satisfying every equation.
+
+\medskip
+\noindent\emph{Nonvanishing after deletion.}
+Delete the hit cells. They contribute zero modulo $\Delta$ and
+also zero to the lifted cluster sums. Indeed each cluster has length
+at most $100W|Y|=o(L)$, so the two lifts of a cell differ by a
+common power of $Q$. The remaining sum $U$ represents
+$F\sum_p\lambda_p w_p$ modulo $\Delta$ and satisfies $G\mid U$.
+On at least one marked cluster its lifted sum is nonzero by
+independence of the columns.
+
+We may take $E=H_*+2$ and $V\le1+rt e^W$ in Lemma~\ref{lem:arc}.
+Retain all positions of $Y$ with zeros where necessary. A largest
+gap has size at least $L^{31/32}$, so a zero residue modulo $\Delta$
+would give a vanishing ordinary lift by Lemma~\ref{lem:gap}.
+It would split at each gap greater than $100W$, since
+$E+1+\log_2 V\le10W$ for large $L$. This contradicts the nonzero
+cluster sum.
+
+Thus $U\not\equiv0\bmod\Delta$ and its scaled support lies in the
+complementary arc. Lemma~\ref{lem:arc} gives
+\[
+ \log G\le(1-\gamma)s_0+O(mW)
+          \le(1-\gamma)s_0+O(L^{5/16}).
+\]
+As $\log\Delta=s_0+O(\log L)$, this yields
+$\log b\ge\tfrac12\gamma\log\Delta$ for large $L$.
+The assertion for $k\le C\log L$ follows from $H_*\le k$ and
+$t\le2k+1$.
+\end{proof}
+
+For $A=1$ these choices give $\gamma/2\approx3.92\cdot10^{-20}$.
+Even a small fixed exponent gives an exponential lower bound for $b$.
+To obtain $\log G=o(L)$ by the arc estimate, one would have to
+eliminate all but an arbitrarily short arc.
+
+\section{Exceptional translations}\label{sec:exception}
+
+We continue to assume $(L,S)=1$. A \emph{template} assigns a nonnegative
+integer height to each rank. Translate its ranks by $u$ modulo $L$, then
+change the heights at any specified ranks. Only the resulting profile
+must be admissible. We call an admissible profile $E$ exceptional at
+level $\epsilon$ if $G_E\ge\Delta^\epsilon$.
+
+\begin{theorem}\label{thm:exception}
+Fix $C>0$ and $0<\epsilon<1$. Put
+\[
+ M=\lceil32/\epsilon^2\rceil,\qquad
+ d=\left\lfloor\frac{\log L}{32\log M}\right\rfloor .
+\]
+Suppose a template has at most $C\log L$ positive entries. Among all
+translations followed by changes at no more than $d$ ranks, the number of
+distinct pairs $(u,E)$ with $0\le u<L$ and $E$ exceptional is
+\[
+             \ll \frac{1+C\log(2/\epsilon)}{\epsilon}
+\]
+for all sufficiently large $L$. The implied constant is absolute.
+\end{theorem}
+
+Two translations of the same template agree at almost all ranks once
+we account for their relative displacement. This gives a short expression
+for a multiple of $\gcd(G_E,G_{E'})$, where $E$ and $E'$ are the two final
+profiles. To apply Lemma~\ref{lem:arc}, we must first exclude the
+possibility that this expression vanishes modulo $\Delta$.
+
+\subsection{Comparing two profiles}
+
+\begin{theorem}\label{thm:nonvanish}
+Let $k=o(L^{1/3})$. For all sufficiently large $L$, any two admissible
+profiles $E',E$ with at most $k$ positive entries each satisfy
+\[
+ F_{E'}\equiv x^a F_E\pmod\Delta,\quad 0\le a<L
+ \quad\Longrightarrow\quad a=0\ \mbox{and}\ E'=E .
+\]
+\end{theorem}
+
+\begin{proof}
+Assume the congruence. Put $j_a=ha\bmod L$ and $A^{E'}_j=B_j-E'_{r_j}$,
+with the analogous notation for $E$. Dividing by $1-x$ gives
+\begin{equation}\label{exc:long}
+ \sum_{j=0}^{L-1}w_j
+  \left(2^{-E'_{r_j}}-2^{-[r_j<a]-E_{r_j-a}}\right)
+   \equiv0\pmod\Delta ,
+\end{equation}
+where subscripts on profiles are read modulo $L$. Outside the ranks
+$[0,a)$ at most $2k$ terms are nonzero. When $a>0$ the term at zero
+is nonzero. When $a=0$ and $E'\ne E$ at least one term is nonzero.
+
+In an interval lift the two powers of 2 in the term at time $z$ have
+exponents
+\[
+                   A^{E'}_z,\qquad B_{j_a}+A^E_{z-j_a},
+\]
+since $B_{j_a}+B_{z-j_a}=B_z-[r_z<a]$. Both exponents
+increase strictly with $z$. The valuation of a nonzero term equals
+the smaller exponent, so no nonempty lift can vanish. If $a=O(k+1)$,
+a nonempty support has a gap of length $\gg L/(k+1)$. This contradicts
+Lemma~\ref{lem:gap}, since the dyadic denominator exponent is at most
+$k+1$ and the sum of the absolute coefficients is at most $L$.
+This proves the assertion for $a=0$ and excludes $0<a\le2k$.
+
+For $a>0$ we also exclude integers $p,\nu$ for which $m=\nu S-pL$ satisfies
+\begin{equation}\label{exc:near}
+  \nu\ge1,\qquad 0<|m|\le2k+1,\qquad \nu a\le L/2 .
+\end{equation}
+Indeed, on an interval of $\gg L/|m|$ consecutive times,
+$mj\bmod L$ lies in $[5L/8,7L/8]$. Take the first passage through
+this interval, reversing direction for negative $m$. Since
+$\nu r_j\equiv mj\bmod L$, these ranks are all at least $a$.
+Removing at most $2k$ times leaves a gap of length $\gg L/(k+1)^2$
+in the support of \eqref{exc:long}.
+This dominates $k+\log L$ and again contradicts Lemma~\ref{lem:gap}.
+
+\medskip
+\noindent\emph{A graph of the terms.}
+We now use the sparse expression for $2(F_{E'}-x^aF_E)$. Write
+$c_E(r)=1-2^{-E_r}$ and similarly for $E'$. Then
+\begin{equation}\label{exc:short}
+ 1-x^a-2(1-x)\sum_r c_{E'}(r)x^r
+       +2(1-x)\sum_r c_E(r)x^{r+a}\equiv0\pmod\Delta .
+\end{equation}
+Each of the at most $2k$ nonzero summands involving $1-x$ gives
+two terms with opposite coefficients. Join them by a directed edge
+from the smaller exponent of $x$ to the larger. Keep all occurrences,
+even when terms cancel. Call $1$ and $-x^a$ the two anchors.
+
+For integer vectors put
+\[
+       W(b,z)=2^b3^{-z},\qquad \rho(b,z)=zS-bL .
+\]
+Represent each $x^n$, $0\le n<2L$, by $W(b,z)$ with
+$z=hn\bmod L$ and $b=(zS-n)/L$. This gives $\rho(b,z)=n$ even
+when $n\ge L$. Increasing the time $z$ by $L$ adds $(S,L)$ to its
+vector, preserving $\rho$ and the value modulo $\Delta$.
+
+Cut the cyclic list of at most $4k+2$ times at its largest gap,
+of length $\gg L/(k+1)$, and then at every gap exceeding
+$W_{\rm gap}=20(k+1+\log L)$. The coefficients of the $w_j$ have dyadic
+denominator exponent at most $k+2$ and absolute sum $O(k+1)$.
+By Lemma~\ref{lem:gap} the first cut gives an exact zero lift,
+which splits at all the other cuts. Thus every resulting cluster gives
+a rational equation with sum zero. The sum of the cluster diameters
+is at most $(4k+2)W_{\rm gap}$.
+
+Take the clusters as vertices of a multigraph with the edges just
+described, allowing loops. Root a spanning tree of each component.
+Add a common integer vector $u_C$ to all vectors in cluster $C$,
+multiplying its equation by $W(u_C)$. Take zero at the root. At a
+child choose $u_C$ so that the two vectors on its parent edge agree.
+All tree edges now cancel on adding the equations of a component.
+
+For each remaining edge, subtract the adjusted tail vector from
+the adjusted head vector. The difference $(b,z)$ satisfies
+\[
+            |\rho(b,z)|\le2k+1,\qquad |z|\le(4k+2)W_{\rm gap} .
+\]
+Indeed, $\rho(u_C)$ changes by one in absolute value along each
+tree edge. In adjusted time, traversing a tree edge costs zero, and
+moving within a cluster costs at most its diameter. The tree path
+visits each cluster at most once. If the anchors belong to one
+component, their adjusted difference $(f,g)$, taken from rank 0 to
+rank $a$, likewise satisfies
+\begin{equation}\label{exc:anchors}
+          gS-fL=a+e,\qquad |e|\le2k,\qquad |g|\le(4k+2)W_{\rm gap} .
+\end{equation}
+
+If all remaining differences vanish, each component has only its
+anchors left after summation. The anchors must then be together
+with equal $W$ values. Unique factorization gives $(f,g)=(0,0)$,
+forcing $a\le2k$, already excluded. Otherwise any two nonzero
+differences satisfy
+\[
+ L|bz'-b'z|\le |z'|\,|\rho(b,z)|+|z|\,|\rho(b',z')|
+     \ll (k+1)^2W_{\rm gap}=o(L).
+\]
+Their determinant vanishes. None has time zero, since its rank would
+be a multiple of $L$ of absolute value less than $L$. Hence all
+differences are integer multiples of one primitive pair $(p,\nu)$,
+where
+\[
+  1\le\nu\le(4k+2)W_{\rm gap},\qquad 0<|m|=|\nu S-pL|\le2k+1 .
+\]
+Here $m=\nu S-pL\ne0$ since $\nu=o(L)$ and $(L,S)=1$.
+
+\medskip
+\noindent\emph{A second modulus.}
+Suppose $\nu\ge2$. Since $p=\nu R+o(1)$ we have $1\le p\le2\nu$.
+For $J=|2^p-3^\nu|$ we claim
+\begin{equation}\label{exc:order}
+                J>1,\qquad J\nmid 2^c-1\qquad(1\le c\le\nu).
+\end{equation}
+If $\nu\ge256$, Lagarias~\cite[Lemma~2.2(1)]{lagarias-ternary}
+gives $|p\log2-\nu\log3|\ge(\log3)/(1200p^{13.3})$. Using
+$|e^u-1|\ge\min(|u|,1)/2$, we have
+\[
+ J\ge\frac{3^\nu\log3}{2400(2\nu)^{13.3}}>2^\nu .
+\]
+The ratio of the lower bound to $2^\nu$ is increasing for $\nu\ge256$
+and exceeds one at 256. For $2\le\nu<256$, the finitely many possible
+fractions $p/\nu$ must eventually exceed $\log_2 3$, since
+$p/\nu=R+o(1)$ and $\log_2 3$ is irrational. Only the least $p$
+with $2^p>3^\nu$ can give $J<2^\nu$. For $\nu=2,\ldots,255$ take $p$ equal to the number
+of binary digits of $3^\nu$. The pairs with $(p,\nu)=1$ and $J<2^\nu$
+give just
+\[
+                 (p,\nu,J)=(5,3,5),\ (8,5,13).
+\]
+The respective orders of 2 are 4 and 12, proving \eqref{exc:order}.
+
+Sum the adjusted equations in each component modulo $J$. All powers
+of 2 and 3 are units, and $W(p,\nu)\equiv1\bmod J$. Thus every edge
+cancels. A lone anchor cannot vanish, so both belong to the same
+component and $2^f3^{-g}\equiv1\bmod J$. Raising to the power $\nu$
+and using \eqref{exc:anchors} gives $2^c\equiv1\bmod J$, where
+\[
+               c=pg-\nu f=\frac{\nu(a+e)-gm}{L}.
+\]
+Since $\nu|e|+|gm|=O((k+1)^2W_{\rm gap})=o(L)$, the integer $c$ lies in
+$[0,\nu]$. By \eqref{exc:order} we have $c=0$. Now
+$\nu a\le\nu|e|+|gm|=o(L)$, contradicting the exclusion of
+\eqref{exc:near}.
+
+\medskip
+\noindent\emph{Slopes near two.}
+If $\nu=1$, then $p=2$ and $1\le l=2L-S\le2k+1$.
+By \eqref{exc:near} we may assume $a>L/2$. Let $y_j^{E'}$ denote the
+rational cycle for $E'$ and put $Y^{E'}_j=2^{-E'_{r_j}}y^{E'}_j$.
+Use the rational representative $x=w_h$. Iteration gives
+$w_jY^{E'}_j-y^{E'}_0\in\mathbb Z[1/6]$, so also
+$x^{r_j}Y^{E'}_j-y^{E'}_0\in\mathbb Z[1/6]$ since the cycle denominator
+divides $\Delta$. The same holds for $E$. The assumed congruence
+gives $y^{E'}_0-x^a y^E_0\in\mathbb Z[1/6]$. Combining the three relations
+and using $x^L\equiv1/2\bmod\Delta$ yields
+\[
+     Y^{E'}_j-2^{-[r_j<a]}Y^E_{j-j_a}\in\mathbb Z[1/6].
+\]
+The difference is dyadic since its denominator divides a power
+of 2 times $\Delta$.
+
+The times with $r_j<a$ number more than $L/2$ and form $O(l+1)$
+intervals since $r_j=-lj\bmod L$. Remove times where either of the
+two corresponding heights, or either successor height, is positive.
+Also remove times where either corresponding balanced increment is one.
+There are only $l$ such increments per period, so we have removed
+$O(k+l)$ times. This leaves an interval of length tending to infinity
+where both heights vanish and both actual exponents equal two.
+
+On this interval $V_j=y^{E'}_j-y^E_{j-j_a}/2\in\tfrac12\mathbb Z$.
+At zero height, prefixes measured from that time are at most $tR+1$
+at length $t$, giving $y_j\le 2/(2^R-3)=O(1)$ here. Thus $V_j$ is
+bounded. Since
+\[
+             V_{j+1}-1/2=(3/4)(V_j-1/2),
+\]
+at some point $V_j=1/2$, or $y^E_{j-j_a}=2y^{E'}_j-1$.
+
+At any such pair of zero heights both exponents are at most two.
+If the first cycle $E'$ had exponent one, then
+$3y^E_{j-j_a}+1=2(3y^{E'}_j-1)$ would force exponent at least three
+in $E$. Thus $E'$ has exponent two and the same identity gives
+exponent two in $E$. Both heights stay zero and the relation between
+the values persists at the successors. Iteration forces $S=2L$,
+a contradiction.
+\end{proof}
+
+\subsection{Bounding the number of exceptions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exception}]
+For an offset $u$ let $b(u)$ count positive template entries whose
+original rank $r$ satisfies $r+u\ge L$. Group the offsets by
+$\lfloor b(u)/(d+1)\rfloor$. This gives at most
+$1+C\log L/(d+1)$ groups. Within each group at most $d$ positive
+entries cross rank zero between any two offsets.
+
+Take two distinct exceptional pairs $(u,E),(v,E')$ in the same group
+with $u\le v$, and put $a=v-u$. Both profiles have $O_C(\log L)$
+positive entries. By Theorem~\ref{thm:nonvanish} the comparison
+\[
+  2(F_{E'}-x^a F_E)=1-x^a-2(1-x)\sum_{r=0}^{L-1} c_r x^r
+\]
+is nonzero modulo $\Delta$. Here
+\[
+  c_r=(1-2^{-E'_r})-2^{-[r<a]}(1-2^{-E_{r-a}}).
+\]
+Without the changes, $c_r$ can be nonzero
+only at the crossed positive ranks, of which there are at most $d$.
+Each set of changes
+adds at most $d$ more, leaving at most $3d$ nonzero $c_r$.
+
+Approximate the numbers $hr/L$ for those ranks, together with $ha/L$
+and $h/L$. Dividing the unit cube into boxes of side $1/M$ gives an
+integer $1\le m\le M^{3d+2}\le L^{1/4}$ for large $L$ such that each
+number multiplied by $m$ is within $1/M$ of an integer. The scaled
+times of the comparison then lie in $[-2/M,2/M]$ modulo one. Conversion
+to the $w_j$ introduces at most one additional factor of 2 in each
+denominator. All heights are $O_C(\log L)$ by admissibility. For
+$g=\gcd(G_E,G_{E'})$, Lemma~\ref{lem:arc} now gives
+\[
+ \log g\le(4/M)s_0+O_C(L^{1/4}\log L)
+                   \le(\epsilon^2/2)\log\Delta .
+\]
+
+Give each prime power $p^i\mid\Delta$, $i\ge1$, mass
+$\log p/\log\Delta$. This defines a probability space.
+Each exceptional pair selects the prime powers dividing its $G$.
+Among $z$ exceptional pairs in the group let $Z$ count those selecting
+a given prime power. Then $W=\mathbb E Z\ge z\epsilon$, and the
+bound on pairwise intersections gives
+\[
+ W^2\le\mathbb E Z^2
+   \le W+z(z-1)\epsilon^2/2\le W+W^2/2.
+\]
+Thus $z\le2/\epsilon$. Summing over the groups gives the result.
+\end{proof}
+
+\begin{corollary}\label{cor:move}
+Let a template have unit heights on a set of at most $C\log L$ ranks,
+and zeros elsewhere. Move one occupied rank to a vacant rank. At most
+$O((1+C\log(2/\epsilon))/\epsilon)$ such moves, counted over both
+endpoints, admit even one exceptional translation at level $\epsilon$.
+
+If instead we insert a single unit height into the template, at most
+$O_C(L^{1/10}\log L)$ vacant ranks admit a translation with
+$\log G>K L^{9/10}$ for an absolute $K$. Both assertions concern
+admissible translations only.
+\end{corollary}
+
+\begin{proof}
+A move changes two entries. Its endpoints are recovered from the
+final profile and the offset, so the first assertion follows from
+Theorem~\ref{thm:exception}.
+
+For insertion, group offsets by the exact value of $b(u)$. There are
+$O_C(\log L)$ groups. The comparison in the proof now has at most
+two nonzero $c_r$, and all heights are at most one. Taking
+$M=\lfloor L^{1/5}\rfloor$ gives $m\le M^4$ and
+\[
+                 \log g\le(4/M)s_0+O(M^4)\ll L^{4/5}.
+\]
+The second moment argument applies with
+$\epsilon=K L^{9/10}/\log\Delta$ for sufficiently large $K$.
+It gives $O(L^{1/10})$ pairs per group. Each pair determines the
+inserted rank.
+\end{proof}
+
+\begin{corollary}\label{exc:random}
+Fix $c,\gamma>0$ and $0<\epsilon<1$. Choose $k=\lfloor c\log L\rfloor$
+distinct ranks uniformly from a set of size $N\ge\gamma L$, assigning
+unit height to each and zero elsewhere. There exist $\alpha_1,\beta>0$
+depending only on $c,\gamma,\epsilon$ such that with probability at least
+$1-\exp(-\beta\log^2 L)$ no translation followed by changes at up to
+$\alpha_1\log L$ ranks gives an exceptional admissible profile for sufficiently large $L$.
+\end{corollary}
+
+\begin{proof}
+Use $C=c+1$ and $d$ as in Theorem~\ref{thm:exception}. In a random
+ordering expose the first $k-r$ ranks, leaving
+$r=\min(k,\lfloor d/3\rfloor)\gg_{c,\epsilon}\log L$ ranks to be
+chosen. Use the exposed ranks as template. Allow $s=\lfloor r/2\rfloor$
+further changes after completion and translation. Since $r+s\le d$,
+the theorem gives a bounded list of possible exceptional pairs for
+every exposed set.
+
+Undo the translation in any listed pair. A binary completion leading
+to that pair differs from the resulting profile at no more than $s$ ranks.
+There are at most $\sum_{j=0}^s\binom Lj2^j\le
+\exp(s\log L+O(s+\log L))$ such completions. The total number of
+equally likely completions is $\binom{N-k+r}r$, with logarithm
+$r\log L-O_{c,\gamma}(r\log\log L)$. Taking the ratio and summing
+over the bounded list gives the stated estimate with
+$\alpha_1\log L\le s$.
+\end{proof}
+
+For any one sequence of coprime totals, the failure probabilities
+are summable over lengths. Applying the
+first Borel--Cantelli lemma at levels $1/j$, $j\ge2$, proves that
+almost surely $\log G=o(L)$ uniformly over all admissible translations
+and any $o(\log L)$ further changes. Independence between lengths is
+unnecessary.
+
+\subsection{A necessary condition on signed sums}\label{exc:signed}
+
+The proof of Theorem~\ref{thm:exception} compares two large canceled
+factors. For a single placement we can still ask how many distinct
+residues arise from short signed sums of its original times.
+
+\begin{proposition}\label{exc:sums}
+Suppose a template $e$ has $k\le C\log L$ positive heights and
+maximum height $H_*$. Put $J=\{hr\bmod L:e_r>0\}$ and write
+\[
+ \mathcal S_T(J)=\left\{\sum_{j\in J}n_jj\bmod L:
+        n_j\in\mathbb Z,\ \sum_{j\in J}n_j^2\le T\right\}.
+\]
+Fix $0<\epsilon<1$ and put
+\[
+ t_0=k+2,\quad \sigma=\epsilon/32,\quad
+ B_J=H_*+2+\log(2k+2),\quad M=\lfloor\epsilon L/(8B_J)\rfloor .
+\]
+If an admissible translation is exceptional at level $\epsilon$,
+then for all sufficiently large $L$,
+\[
+                  |\mathcal S_{t_0/\sigma^2}(J)|\ge
+                        \frac{M\sigma^2}{12t_0}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $u$ be the offset and form a list $v$ of the $k$ entries of
+$J$ and the two additional entries $h,hu\bmod L$, keeping repetitions.
+For every $1\le m\le M$,
+\[
+                  \max_i\|mv_i/L\|>\sigma ,
+\]
+where $\|\cdot\|$ denotes distance to the nearest integer.
+Otherwise the scaled times of the translated $F$ lie in
+$[-3\sigma,3\sigma]$ modulo one. Its nonzero terms have strictly
+increasing valuations in an ordinary interval lift. Cutting at the
+largest gap and applying Lemma~\ref{lem:gap} gives
+$F\not\equiv0\bmod\Delta$. Lemma~\ref{lem:arc} gives
+$\log G\le6\sigma s_0+mB_J<\epsilon\log\Delta$, a contradiction.
+
+On $\mathbb R/\mathbb Z$ take $f(x)=\cos(\pi x/\sigma)$ for
+$|x|\le\sigma/2$ and zero elsewhere, using representatives in
+$[-1/2,1/2]$. Choose independent integers $n_i$ with
+$\Pr(n_i=n)=|\widehat f(n)|^2/\|f\|_2^2$, using frequencies
+$e^{2\pi i nx}$. Parseval applied to $f$ and its weak derivative
+gives $\mathbb E n_i^2=1/(4\sigma^2)$. The characteristic function
+$\mathbb E e^{2\pi i n_i x}$ is the normalized autocorrelation of
+$f$, which vanishes when $\|x\|>\sigma$. Thus
+$X=\sum_i n_i v_i/L\bmod1$ satisfies $\mathbb E e^{2\pi i mX}=0$
+for $0<|m|<M$, since one factor vanishes.
+
+For any $y$ the Fej\'er kernel gives
+\[
+ M\Pr(X=y)\le
+ \mathbb E\left(\frac1M\left|\sum_{r=0}^{M-1}
+                e^{2\pi i r(X-y)}\right|^2\right)=1 .
+\]
+By Markov's inequality at least $3/4$ of the probability lies on
+$\sum_i n_i^2\le t_0/\sigma^2$. This requires at least $3M/4$
+different residues. The two additional coefficients have at most
+$(2\sqrt t_0/\sigma+1)^2\le9t_0/\sigma^2$ joint choices.
+Dividing proves the bound.
+\end{proof}
+
+In particular, if $|\mathcal S_{Kt_0}(J)|=o(L/(t_0 B_J))$ for every fixed
+$K>0$, then $\log G=o(L)$ uniformly over all admissible translations.
+
+\section{A prescribed placement}\label{sec:single}
+
+For a given pattern a bound on the number of exceptions can leave open
+the case of interest, namely translation zero. We give a condition on
+the original times which rules out every exceptional translation.
+It involves two scales. We count occupied intervals after multiplication
+on the circle, but test separation in the original time order.
+
+Assume $(L,S)=1$ and $k\le C\log L$. Partition the deficient times
+into $n$ nonempty blocks, each contained in a cyclic interval of at most
+$L^{1/100}$ time steps. We allow $n=k$ and assume $n\to\infty$.
+Choose a time $t_i$ in each block and put $\rho_i=r_{t_i}$.
+Write $\mathbf t=(t_1,\ldots,t_n)$ and $|y|_L=\min_{l\in\mathbb Z}|y-lL|$.
+Choose $0<a<1$ depending only on $C$ with
+$Ca\log(\mathrm e(1+a)/a)<1/200$. Put $D_0=\lfloor an\rfloor$ and
+\[
+ \sigma(p)=\sum_i p_i,\qquad
+ M_d=\{p\in\mathbb Z_{\ge0}^{n}:\sigma(p)\le d\},\qquad
+ Z_d=M_d-M_d .
+\]
+We impose the following separation condition. For $z,z'\in Z_{D_0}$
+and integers $|A|,|B|\le D_0$, $|v|\le2D_0^2$, put $p=Az+Bz'$ and require
+\begin{equation}\label{sing:sep}
+ |p\cdot\mathbf t+vh|_L>L^{1/16}\qquad\mbox{if }(p,v)\ne(0,0).
+\end{equation}
+There are at most $L^{1/50+o(1)}$ tests since
+$|M_{D_0}|=\binom{n+D_0}{D_0}\le L^{1/200}$. Taking blocks allows
+nearby deficient times to contribute just one coordinate to~\eqref{sing:sep}.
+
+For $1\le m\le L^{3/4}$ round each $mt_i/L$ modulo one to the nearest
+multiple of $1/n$, rounding ties up. Let $s_m$ count the distinct
+rounded values and put $s_*=\min_m s_m$. Write $G_u$ for the canceled
+factor after translating the ranks by $u$.
+
+\begin{theorem}\label{thm:compression}
+Assume~\eqref{sing:sep}. If $s_*=o(n)$, then
+\[
+ \max_u\frac{\log G_u}{\log\Delta}\ll_C\sqrt{s_*/n}+L^{-1/8},
+\]
+where the maximum runs over all admissible translations.
+More generally, suppose the $mt_i/L$ modulo one for some such $m$
+can be divided into $s$ groups, each in an arc of length $w$.
+If $s=o(d)$, $dw=o(1)$ and $2d\le D_0$, then
+\[
+ \max_u\frac{\log G_u}{\log\Delta}
+       \le \frac{4s}{d+s}+2dw+O_C(L^{-1/8}).
+\]
+\end{theorem}
+
+\subsection{The comparison polynomial}
+
+For integers $E,z$ with $z\equiv hE\pmod L$ use the lift
+\[
+ \chi(E,z)=2^{(Sz-E)/L}3^{-z}\equiv x^E\pmod\Delta.
+\]
+The lifts multiply by adding both arguments. Increasing $z$ by $L$
+multiplies the lift by $Q$. For $0\le z<L$ it equals
+$2^{-\lfloor E/L\rfloor}w_z$.
+
+Write $\rho^u=(\rho+u)\bmod L$ and $\tau=hu\bmod L$.
+If the time of rank $\rho$ belongs to block $i$, let $z_\rho$ be its
+signed offset from $t_i$. Set
+\[
+ c_i=\sum_{\rho\ \mathrm{in\ block}\ i}
+       2(1-2^{-e_\rho})\chi(\rho^u-\rho_i^u,z_\rho),\qquad
+ \mathcal F=1-(1-X)\sum_{i=1}^n c_iY_i.
+\]
+Each $c_i$ is positive. Evaluation at $X=x$, $Y_i=x^{\rho_i^u}$
+gives twice the comparison residue of the translated profile.
+In particular $G_u$ divides this evaluation.
+
+Say a coefficient list $(a_j)$ has cost at most $B$ if
+$6^{\lfloor B\rfloor}a_j\in\mathbb Z$ for all $j$ and
+$\log(1+\sum_j|a_j|)\le B$. The list $(c_i)$ costs
+$O(L^{1/100}+\log L)$ since $|z_\rho|\le L^{1/100}$ and $e_\rho\le k$.
+
+\begin{theorem}\label{thm:converse}
+Assume~\eqref{sing:sep} and fix any sequence of admissible translations.
+Then $s_*=o(n)$ if and only if there are polynomials
+$\mathcal P\in\mathbb Z[1/6][X,Y_1,\ldots,Y_n]$ of total degree $o(n)$ and sums
+$U=\sum_{j=0}^{L-1}u_jw_j$, each of coefficient cost at most $L^{1/50}$,
+for which
+\begin{equation}\label{sing:compare}
+ \mathcal F \mathcal P\equiv U\not\equiv0\pmod\Delta
+\end{equation}
+on evaluation, with the scaled support
+$\{mj/L\bmod1:u_j\ne0\}$ in an arc of length $o(1)$ for some
+$1\le m\le L^{3/4}$.
+\end{theorem}
+
+This converse concerns the means of obtaining a bound on $G_u$.
+We give examples below where the bound $\log G_u=o(L)$ holds but
+no such comparison exists.
+
+\subsection{Close pairs after translation}
+
+The time of a monomial $X^vY^p$ is
+$j_u(v,p)=vh+p\cdot\mathbf t+\sigma(p)\tau\bmod L$. Use the same formula
+for differences of exponent vectors. Put $W=L^{1/64}$, $W'=L^{1/24}$.
+
+\begin{lemma}\label{sing:line}
+Under~\eqref{sing:sep}, take $1\le d\le D_0$ and consider the nonzero
+pairs $(v,z)$ such that $|v|\le d$, $z\in Z_d$ and
+$|j_u(v,z)|_L\le W'$. All lie on one rational line and have
+$\sigma(z)\ne0$. If some pair has displacement at most $W$, the
+subgroup generated by all the pairs has a generator with displacement
+at most $W$.
+\end{lemma}
+
+\begin{proof}
+The case $\sigma(z)=0$ contradicts~\eqref{sing:sep}. For two pairs,
+take their linear combination with multipliers $\sigma(z')$ and
+$-\sigma(z)$. The translation cancels, leaving displacement at most
+$2dW'<L^{1/16}$. Thus~\eqref{sing:sep} forces the entire combination
+to vanish.
+
+Write the pairs as $b_i r_0$ for a primitive vector $r_0$,
+$0<|b_i|\le d$. Their signed displacements $f_i\in[-W',W']$ satisfy
+$b_i f_j=b_j f_i$, since the difference is divisible by $L$ and of
+smaller absolute value. With $g=\gcd_i|b_i|$, B\'ezout's identity
+gives the displacement of $gr_0$ as $gf_i/b_i$. Its absolute value
+is at most $\min_i|f_i|$.
+\end{proof}
+
+\subsection{Grouping and elimination}
+
+\begin{proof}[Proof of Theorem~\ref{thm:compression}]
+Fix the translation. Number the groups $C_1,\ldots,C_s$ so $|C_s|\ge2$,
+possible for large $L$ since $s=o(d)$ and $2d\le D_0$. Put
+\[
+ (T_j,\lambda_j)=
+ \begin{cases}
+ (Y_i,c_i)& C_j=\{i\},\\
+ (\sum_{i\in C_j}c_iY_i,1)& |C_j|\ge2.
+ \end{cases}
+\]
+Thus $V=\sum_j\lambda_j T_j$ gives $\mathcal F=1-(1-X)V$.
+Take the input monomials $X^v T^p$ with $0\le v\le d$,
+$p\in\mathbb Z_{\ge0}^s$ and $\sigma(p)\le d$.
+Substitute
+\[
+ T_s=(1-X)^{-1}-\sum_{j<s}\lambda_jT_j
+\]
+and multiply by $(1-X)^d$. The output has $X$-degree at most $2d$
+and total degree at most $d$ in the remaining group variables.
+
+Use Lemma~\ref{sing:line} in the original variables.
+Keep all input and output monomials if no pair has displacement at
+most $W$, or if the line has a nonzero coordinate in a group of
+size at least two. Otherwise the generator $r$ given by the lemma
+uses only $X$ and singleton groups. For signed displacement $f$ put
+\[
+ E_r=r_X+\sum_{i=1}^n r_i\rho_i^u,\qquad \xi=\chi(E_r,f).
+\]
+We have $|E_r|=O(dL)$ and $|f|\le W$. In grouped coordinates $r$
+vanishes at $T_s$. On both sides keep one representative per
+class modulo $\mathbb Zr$. On the output side replace a monomial
+differing by $lr$ from its representative by $\xi^l$ times that
+representative. This preserves evaluation modulo $\Delta$ because
+the singleton variables are exactly $Y_i$. For $|l|\le2d$ the
+ratios together cost $O(dW+d^2)$.
+
+In this last case all distinct exponent vectors obtained by expanding
+the retained input monomials have times more than $W'$ apart.
+Otherwise the difference belongs to $\mathbb Zr$. Summing exponents
+in each group puts the inputs in the same class. Within one input,
+distinct terms cannot be this close since their difference has
+$\sigma=0$ on the $Y$ coordinates.
+
+Let $I_0,J_0$ count the retained input and output monomials. Without
+identifications they number $(d+1)\binom{d+s}s$ and
+$(2d+1)\binom{d+s-1}{s-1}$. With identifications, write
+$\nu=\max(\sum_j r_j^+,\sum_j r_j^-)$ for the larger of the positive
+and negative masses in the grouped coordinates, excluding $X$.
+For $X$-degree at most $v$ and $l$ group variables the count is
+\[
+ (v+1)\binom{d+l}l-(v+1-|r_X|)_+\binom{d-\nu+l}l ,
+\]
+taking the second term as zero for $\nu>d$. Each class is a chain of
+consecutive steps $r$ by convexity. Subtracting edges from vertices
+counts it once. An edge starts with at least the negative part of $r$,
+leaving total group degree at most $d-\nu$ to distribute. Passing
+from $(v,l)=(d,s)$ to $(2d,s-1)$ cannot decrease the fraction
+subtracted, since both $(1-|r_X|/(v+1))_+$ and
+$\prod_{i=0}^{\nu-1}(d-i)/(d+l-i)$ increase weakly for $\nu\le d$.
+Thus in both cases $J_0/I_0\le 2s/(d+s)$.
+
+Let $\theta_j$ be the center of the arc for $C_j$ translated by
+$m\tau/L$. Each expanded term of $X^vT^p$ has scaled time within
+$dw$ of $vmh/L+\sum_jp_j\theta_j$ modulo one. Averaging over
+starting points gives an arc of length $4s/(d+s)$ containing at
+least $2J_0$ input centers. Use just these columns.
+
+Impose zero on every output row after the indicated reductions.
+After clearing a common denominator, the logarithms of one plus
+the sums of absolute entries in each row are $O(\mathcal C_0)$ without
+identifications and $O(\mathcal C_1)$ with them, where
+\[
+ \mathcal C_0=dL^{1/100}+(\log L)^3,\qquad \mathcal C_1=\mathcal C_0+dW.
+\]
+Indeed the substitution uses at most $d$ factors of the coefficients,
+the binomial expansions cost $O(d\log(2n))$, and there are at most
+$(d+1)|M_{D_0}|$ columns. The ratios $\xi^l$ share a common denominator
+supported on 2 and 3. If the absolute row sums are at most an integer
+$M$, the integer input box $[0,2M+2]$ in at least $2J_0$ dimensions
+has more points than possible images, since each output has at most
+$2M(2M+2)+1$ possible values. Subtract two inputs with the same image
+to obtain a nonzero integer polynomial $\mathcal Q$ of the stated cost.
+
+Let $R_0$ denote the substituted output before reduction, so
+$R_0\equiv0\pmod\Delta$ on evaluation. The difference of $T_s$ and
+its substitute is $-\mathcal F/(1-X)$. Factoring differences of
+powers gives $(1-X)^d\mathcal Q=\mathcal F \mathcal P_0+R_0$. Multiplying by $V^d$
+and using $(1-X)V=1-\mathcal F$ gives
+\[
+ \mathcal Q\equiv\mathcal F \mathcal P\pmod\Delta,\qquad
+ \mathcal P=V^d\mathcal P_0+\mathcal Q\sum_{j=0}^{d-1}(1-\mathcal F)^j .
+\]
+This retains the scaled support of $\mathcal Q$, within the chosen arc
+enlarged by $dw$ at either end. Both $\mathcal P_0$ and $\mathcal P$ have degree
+$O(d)$. Expand in the original variables and evaluate $\mathcal Q$ as a sum
+$U$ of multiples of the $w_j$. Each monomial introduces only an
+extra power of 2 of exponent $O(d)$ on evaluation. By the same
+coefficient bounds, $\mathcal P,U$ each cost $O(\mathcal C_0)$ or $O(\mathcal C_1)$ respectively
+in the two cases. Here $\mathcal C_0=o(W)$ and $\mathcal C_1=o(L^{1/50})$.
+
+It remains to prove $U\not\equiv0\pmod\Delta$. Each input in $\mathcal Q$
+with nonzero coefficient gives a nonzero expanded term by choosing one
+index per group and raising its variable to the prescribed power.
+The input is recovered by summing exponents within each group.
+With identifications every such term is isolated by gaps greater
+than $W'$. If no pair has displacement at most $W$, gaps greater
+than $W$ suffice.
+
+In the remaining case orient the line to have positive coordinate
+sum on the $Y$ variables. Choose a nonzero component $i$ in a
+group of size at least two. For a positive component choose an input
+in $\mathcal Q$ of largest total group degree, and for a negative component
+one of smallest degree. Expand as above, avoiding $i$. A distinct
+term within $W$ would have different group degree by
+Lemma~\ref{sing:line}. Subtracting its exponent vector from the
+chosen one would give a positive component at $i$ in either case,
+impossible since the chosen exponent there is zero.
+
+Lemma~\ref{lem:gap} now gives nonvanishing, and
+Lemma~\ref{lem:arc} with $g=G_u$ proves the general estimate since
+$m(\mathcal C_1+1)/L=O_C(L^{-1/8})$. For $s_*=o(n)$ use $s=s_*$,
+$w=1/n$ and $d=\lceil\sqrt{ns_*}\rceil=o(n)$. This also proves
+sufficiency in Theorem~\ref{thm:converse}.
+\end{proof}
+
+\subsection{A restriction on the scaled support}
+
+\begin{proof}[Proof of necessity in Theorem~\ref{thm:converse}]
+Suppose~\eqref{sing:compare} holds with the stated costs and
+$d=\deg \mathcal P+2\le D_0$. Denote the scaled support of $U$ by $E$.
+If $E$ lies in an arc of length $\lambda$, we will prove
+\begin{equation}\label{sing:width}
+ s_m\le(\lambda+2L^{-1/10})n+4d.
+\end{equation}
+
+Take the line in Lemma~\ref{sing:line} for degree $d$. Let $Z$ be
+its nonzero $Y$ coordinates, or the empty set if there is no close
+pair. Then $|Z|\le2d$. Write $J$ for the remaining indices.
+Terms with distinct exponent vectors on $J$ have ordinary times more
+than $W'$ apart.
+
+Write $\mathcal P$ in $Y_J$ with coefficients in $X,Y_Z$. Delete coefficients
+evaluating to zero modulo $\Delta$, obtaining $\mathcal P'$. At least one
+remains by~\eqref{sing:compare}. For its highest homogeneous part
+$\mathcal P'_l$ of degree $l$ in $Y_J$, the part of $\mathcal F \mathcal P'$ of
+degree $l+1$ in these variables is
+\[
+ \left(\sum_{i\in J}c_iY_i\right)(X-1)\mathcal P'_l.
+\]
+Some coefficient of $(X-1)\mathcal P'_l$ is nonzero on evaluation since
+$1-x$ is a unit.
+
+List the times of all monomials in $X,Y_Z$ of degree at most $d-l-1$.
+Split the cyclic order at every gap greater than $T_0=L^{1/40}$.
+There are at most $(D_0+1)|M_{D_0}|$ monomials, so a gap exists
+and each resulting cluster has diameter at most
+$(D_0+1)|M_{D_0}|T_0<L^{1/31}$. Lift its times to consecutive
+representatives in an interval of this diameter. On each coefficient
+polynomial keep just its terms in the cluster and replace every
+monomial evaluating to $x^a$ with lifted time $z$ by $\chi(a,z)$,
+where $a$ is its formal exponent after substitution.
+
+These linear maps sum on reduction to evaluation. Some cluster
+therefore takes $(X-1)\mathcal P'_l$ to a nonzero homogeneous polynomial
+$A(Y_J)$ over $\mathbb Q$. Its contribution to the top degree is
+\[
+ \mathcal H(Y_J)=\left(\sum_{i\in J}c_iY_i\right)A(Y_J)\ne0 .
+\]
+This step over $\mathbb Q$ avoids assuming that the $c_i$ are units
+modulo $\Delta$.
+
+For each exponent vector $\beta$ in the support of $\mathcal H$,
+shift that cluster by the time of $Y_J^\beta$. Its lift remains
+nonzero by multiplicativity of $\chi$. Other clusters at this
+$\beta$ are separated by gaps greater than $T_0$, and all other
+exponent vectors on $J$ by more than $W'$. Choose a fixed center
+in the original cluster. After shifting, its scaled position must be
+within $L^{-1/10}$ of $E$. Otherwise no term of $U$ lies in the
+shifted cluster or within $T_0$ of it, since
+\[
+ m(L^{1/31}+2T_0)/L=o(L^{-1/10}).
+\]
+This contradicts Lemma~\ref{lem:gap} for
+$\mathcal F \mathcal P'-U\equiv0\pmod\Delta$, of cost $O(L^{1/50})=o(T_0)$.
+
+All $\sigma(\beta)=l+1$ are equal. Subtracting the common center and
+translation thus places every $\sum_{i\in J}\beta_i mt_i/L$ within
+$L^{-1/10}$ of a fixed translate of $E$. When $E$ lies in an arc of
+length $\lambda$, round $mt_i/L$ to $a_i/n$. The weights
+$\sum_i\beta_i a_i$ modulo $n$ on the support of $\mathcal H$ lie in
+a cyclic interval of integer span at most
+$B_{\rm wt}=(\lambda+2L^{-1/10})n+d$.
+
+Let $\zeta$ be a primitive $n$th root of unity and $r$ the number
+of distinct rounded values on $J$. For $0\le j<r$ the polynomial
+$\mathcal H((\zeta^{ja_i}Y_i)_{i\in J})$ is divisible by
+\[
+ \ell_j=\sum_{i\in J}c_i\zeta^{ja_i}Y_i.
+\]
+The forms are independent by the Vandermonde determinant on one
+index per rounded value. Complete them to linear coordinates over
+$\mathbb C$ and choose a monomial in these coordinates with nonzero
+coefficient at $j=0$. Its coefficient as $j$ varies, after removing
+a common power of $\zeta^j$, is a polynomial in $\zeta^j$ of degree
+at most $B_{\rm wt}$ by the weight interval. It vanishes whenever the monomial
+omits $\ell_j$, hence at least $r-d$ times. Thus $r\le B_{\rm wt}+d$.
+Restoring at most $2d$ indices gives~\eqref{sing:width}, as required
+when $\lambda=o(1)$ and $d=o(n)$.
+\end{proof}
+
+\begin{corollary}\label{sing:several}
+Retain the hypotheses of Theorem~\ref{thm:converse} on $\mathcal P,U,m$
+except the arc condition. Let $E_\eta$ be the closed $\eta$-neighborhood
+of the scaled support of $U$, where $\eta=(d+2)/(2n)$ and
+$d=\deg \mathcal P+2$. For large $L$,
+\[
+ s_m\le4n|E_\eta|+4d,
+\]
+where $|\cdot|$ denotes Lebesgue measure. Thus the theorem still holds
+with the arc condition replaced by $|E_\eta|=o(1)$. This permits $a'$
+arcs of total length $o(1)$ provided $a'd=o(n)$.
+\end{corollary}
+
+\begin{proof}
+By Bertrand's postulate take a prime $n<p<2n$. Round instead to
+multiples of $1/p$. If the support of $\mathcal H$ gives $t'$ distinct
+rounded sums modulo one, the $p$-grid cells around them lie in a fixed
+translate of $E_\eta$ since $L^{-1/10}+(d+1)/(2p)\le\eta$.
+Hence $t'\le p|E_\eta|$.
+
+Let $r$ count the occupied $p$-grid cells on $J$. Repeat the coordinate
+change with a primitive $p$th root. The selected coefficient is a
+nonzero polynomial with at most $t'$ terms of distinct degrees
+in $[0,p-1]$. By the prime order uncertainty principle
+of Tao~\cite[Theorem~1.1]{tao}, the number of its zeros among the
+$p$th roots is at most $t'-1$. Thus $r-d\le t'-1$. Each $p$-grid
+cell meets at most two $n$-grid cells, so $s_m\le2r+2d\le4n|E_\eta|+4d$.
+In the other direction a single shrinking arc suffices.
+\end{proof}
+
+\subsection{Two dispersed families}
+
+The following examples distinguish concentration at resolution $1/k$
+from concentration in a limiting set. They also show that the
+restriction in Theorem~\ref{thm:converse} can persist when cancellation
+is small at every translation.
+
+\begin{proposition}\label{sing:examples}
+Fix $c>0$ and let $L$ tend to infinity through primes, with
+$S=\lceil\alpha L\rceil$ and $n=k=\lfloor c\log L\rfloor$.
+There are admissible unit-height patterns satisfying~\eqref{sing:sep}
+with
+\[
+ \max_u\log G_u/\log\Delta=O_c(k^{-1/2})
+\]
+for which every subsequential Hausdorff limit of the scaled times
+has measure at least $\eta_c=\exp(-4/c)/64$, for every choice of
+multipliers nonzero modulo $L$. There are also such unit-height
+patterns satisfying~\eqref{sing:sep} with $s_*>\eta_c k$ and
+$\max_u\log G_u\ll L^{9/10}$.
+\end{proposition}
+
+\begin{proof}
+Call a time eligible if its rank is between $1$ and $\lfloor L/2\rfloor$.
+Its incoming balanced increment is two since $r_j<S-L$. Unit heights
+at distinct eligible times are admissible, as are all translations
+$0\le u<S-L-\lfloor L/2\rfloor$.
+
+Take $s=\lceil\sqrt k\rceil$ independent uniform starting times and
+form windows of $W_0=\lfloor L/k^2\rfloor$ consecutive times there,
+read cyclically. Split the $k$ indices as evenly as possible among
+the windows. Conditional on the starts, draw each time independently
+and uniformly from the eligible times of its window. Each window
+has at least $W_0/4$ choices for large $L$. Indeed three consecutive
+ranks divided by $L$ have largest circular gap less than $1/2$,
+since the step tends to $\alpha-1$.
+
+For a test in~\eqref{sing:sep} with $p\ne0$, condition further on
+all draws except one with nonzero coefficient. This coefficient has
+absolute value at most $2D_0^2<L$, hence is invertible modulo $L$.
+The failure probability is $O(L^{1/16}/W_0)$, summing to $o(1)$
+over all tests. For $p=0$ and $0<|v|\le2D_0^2$ a signed time
+$j\equiv vh\pmod L$ with $|j|\le L^{1/16}$ would be nonzero and give
+\[
+ \|j\alpha\|\le(|v|+|j|)/L\ll L^{-15/16},
+ \qquad \|j\alpha\|\gg |j|^{-13.3}\ge L^{-13.3/16}
+\]
+by~\eqref{eq:logs}, a contradiction. Thus separation holds with
+probability $1-o(1)$ and in particular excludes repeated times.
+Take $m=1$, $w=k^{-2}$ and $d=\lfloor D_0/2\rfloor$ in
+Theorem~\ref{thm:compression} to obtain the first bound.
+
+Divide the circle into $q_0=\lfloor k^{1/5}\rfloor$ equal cells.
+For each $1\le m<L$ choose a reduced fraction $a'/b'$ with
+$1\le b'\le W_0$ and $|b'm/L-a'|\le1/W_0$ by the pigeonhole
+principle. If $b'\ge q_0$, each block of $b'$ consecutive times
+scales to a translated $b'$-point grid with error at most $1/W_0$
+per point. A cell receives at most $b'/q_0+2b'/W_0+1\le4b'/q_0$
+points per block, hence at most $8W_0/q_0$ positions per window.
+The conditional probability that all draws lie in a specified union
+of at most $\eta_c q_0$ cells is at most $(32\eta_c)^k$. Summing over
+these multipliers and unions gives at most $L2^{q_0}(32\eta_c)^k=o(1)$.
+
+For $b'<q_0$ the condition $|b'm|_L\le L/W_0$ leaves $O(q_0L/W_0)$
+multipliers by primality. Take the first draw of each window. These
+$s$ draws are independent without conditioning and each particular
+time has marginal probability at most $(W_0/L)(4/W_0)=4/L$.
+Multiplication permutes the full grid. Thus the probability of
+landing in the union in one draw is at most $4(\eta_c+q_0/L)\le5\eta_c$,
+giving a total failure probability $O((q_0L/W_0)2^{q_0}(5\eta_c)^s)=o(1)$.
+Choose passing samples at successive lengths. A limit of measure less
+than $\eta_c$ would have a neighborhood of measure less than $\eta_c$
+eventually containing even the full occupied cells. This contradicts
+the cell count. Translating rotates the sets, preserving the conclusion
+by passage to a subsequence of rotation angles.
+
+For the second family draw independently from the full eligible set.
+Separation follows as before. For every $1\le m<L$, the probability
+of hitting any prescribed union of at most $\eta_c k$ cells of the
+nearest $k$-point grid in one draw is at most $4\eta_c$ for large $L$.
+The union bound $L2^k(4\eta_c)^k=o(1)$ gives $s_*>\eta_c k$ with
+probability tending to one. Conditional on a distinct core of $k-1$
+draws, Corollary~\ref{cor:move} excludes at most
+$O_c(L^{1/10}\log L)$ final ranks from the asserted bound on $\log G_u$.
+The last draw has $\gg L$ choices, proving the claim.
+\end{proof}
+
+\section{Countable limits of the scaled positions}\label{sec:limits}
+
+A different argument gives asymptotically full logarithmic
+denominators when the terms of the comparison approach a countable
+closed set. We use the circle $\mathbb T=\mathbb R/\mathbb Z$ with
+its usual distance.
+
+\begin{theorem}\label{thm:limits}
+Suppose $\gcd(L,S)=1$, $\log_2 3<R<2$ and $L\to\infty$. Let $m=m_L$
+be positive integers with
+\[
+                    m(1+H_*+\log(t+1))=o(L).
+\]
+If every subsequential Hausdorff limit of
+$\{mj/L\bmod1:j\in I\}$ is countable, then
+$\log b/\log\Delta\to1$.
+\end{theorem}
+
+It suffices that every subsequence admit a further subsequence with
+such multipliers and a countable limit. One may replace $I$ by
+$\{0\}\cup J$, where $J=\{j:d_j>0,\ 0\le j<L\}$, and $t$ by $k$
+in the multiplier condition. Indeed $I\subseteq\{0\}\cup J\cup(J+h)$
+and we may pass to a further subsequence on which $mh/L$ converges.
+Working with $I$ can be advantageous. A run of constant positive
+height in rank order contributes at most two boundary terms.
+
+Suppose the conclusion fails. Pass to a sequence with
+$\log G\ge\epsilon s_0$ for some fixed $0<\epsilon<1$ on which the
+scaled positions of $I$ converge to a countable compact set.
+We shall split $F$ into pieces on short arcs and compare the dimensions
+of the spaces of polynomials in these pieces.
+
+\subsection{Sums on the circle}
+
+The modulus $\Delta$ changes with $L$. An ultraproduct puts all the
+congruences in one algebra, where the gap estimate lets us restrict
+an equality to pieces separated by fixed gaps in the limiting support.
+The ambient algebra may have zero divisors. We use the
+Cantor--Bendixson ranks of the limiting supports to rule them out
+in the subalgebra we need. Multiplication by $F$ is then injective,
+which gives the dimension estimate in Section~\ref{sec:growth}.
+
+In this section let $\ell=L/m\to\infty$. Consider sums
+\[
+ U=\sum_{0\le j<L} u_j w_j,\qquad 6^E u_j\in\mathbb Z,\qquad
+ E+\log\big(1+\textstyle\sum_j|u_j|\big)=o(\ell).
+\]
+We allow repetitions, counting absolute values before collection.
+The position of a summand is $mj/L\bmod1$. On a fixed arc of length
+less than one, a sum vanishing modulo $\Delta$ has zero lift for large
+$L$ by Lemma~\ref{lem:arc}. This holds also if a fixed nonzero integer
+multiple vanishes.
+
+Such an equality splits at each fixed positive gap in the lifted
+positions. Indeed, in the basis $1,T^{-1},\ldots,T^{1-m}$, with
+$T=Q^{1/m}$, the coefficient of $T^{-u}$ contains the terms
+$u_jw_{J_j}$ with
+\[
+ n_j\equiv u\bmod m,\qquad
+ J_j=j-L(n_j-u)/m=\ell(mj/L-n_j+u).
+\]
+Here $mj/L-n_j$ is the chosen real position. A fixed gap separates
+indices $J_j\le a$ from indices $J_j\ge a'$ with $a'-a\gg\ell$.
+After multiplication by $6^E3^a$, the lower sum is dyadic with
+absolute value at most $2^{Ra}\exp(o(\ell))$. If nonzero its
+$2$-adic valuation is at most $Ra+o(\ell)$, whereas each upper
+term has valuation at least $Ra'-1$. Thus both parts vanish
+separately in each coefficient.
+
+Fix a nonprincipal ultrafilter $\mathcal U$ on the indices in our sequence. A
+property holds almost always here if its index set belongs to $\mathcal U$.
+Limits and little-oh estimates in the rest of the proof are along $\mathcal
+U$. Every sequence in a compact metric space has such a limit, including
+sequences of nonempty compact subsets of the circle in the Hausdorff metric.
+We allow the empty set as an isolated additional possibility.
+
+Work in the commutative algebra
+\[
+             \mathbb Q\otimes_{\mathbb Z}
+                   \prod\nolimits_{\mathcal U}\mathbb Z/\Delta\mathbb Z .
+\]
+Thus a sequence is zero if some fixed nonzero integer annihilates it almost
+always. Fixed rational scalars are permitted. In each finite identity their
+denominators can be cleared together. Take the subalgebra $\mathcal A$
+represented by the sums above, divided if necessary by a fixed nonzero
+integer, whose occupied positions have countable compact limit. One may
+combine repeated indices $j$ or keep a list with repetitions, using absolute
+coefficient sums in either case.
+
+Indeed, products use $w_jw_i=2^{-c}w_{j+i}$ with $c=0$ or 1, and
+$w_{j+L}=Qw_j\equiv w_j$ modulo $\Delta$. The position labels add on the
+circle. The coefficient bound survives any fixed finite number of additions
+and multiplications. Finite unions and sums of countable compact sets are
+countable and compact.
+
+\subsection{Support and finite products}
+
+Let $K$ be the limiting set of a chosen representation. A clopen part of $K$
+(both closed and open in $K$) can be isolated by finitely many arcs whose
+boundaries miss $K$. Restrict the sums to these arcs. The resulting element is
+independent of the isolating arcs. It also respects equality of
+representations, working on the union of their limiting sets. Indeed the
+difference, if zero, lifts to zero by Lemma~\ref{lem:arc} after cutting in a
+gap of the union. The gap argument then splits that equality at all the chosen
+boundaries.
+
+Define the support as the points of $K$ having no clopen neighborhood with
+zero restriction. Countable compact subsets of the circle have a clopen
+neighborhood basis. Compactness and finite refinements imply that a clopen
+restriction is zero exactly when it misses the support. In particular the
+support is intrinsic and only zero has empty support.
+
+One can always use a representation whose limiting set is the support. Take
+shrinking clopen neighborhoods of the support inside $K$. By
+Lemma~\ref{lem:arc} each omitted part has zero lift almost always, even if a
+fixed integer was needed to annihilate it. Its residue after clearing just the
+original scalar denominator is then exactly zero. For each $n$ take the set in
+$\mathcal U$ where all the first $n$ restrictions have this property and their
+sets of positions are within Hausdorff distance $1/n$ of their respective
+clopen parts. Intersect these sets successively and require the sequence index
+to be at least $n$. Taking the largest valid $n$ gives a representative with
+the required limit and the same fixed scalar denominator. If there is no valid
+$n$ at some index, keep the original sum there.
+
+The support of $A+B$ lies in the union of the two supports. The support of
+$AB$ lies in their sum on the circle. We may multiply by a locally constant
+rational weight on a countable compact set of positions, by restricting to the
+finitely many level sets. A locally constant weight on a product of finitely
+many such sets can be handled by a finite partition into clopen rectangles,
+using compactness. In particular, weighting a product by $\psi$ is the same as
+weighting each tuple of positions by $\psi$ of their sum.
+
+\begin{lemma}\label{lim:finite}
+A product of two nonzero elements with finite supports is nonzero.
+\end{lemma}
+
+\begin{proof}
+Split each element into pieces supported at single limiting points. For a
+point with chosen real representative $s$, lift the piece near $s$ as in
+Lemma~\ref{lem:arc}. Its lift is nonzero almost always if the piece is
+nonzero, since a zero lift specializes to zero. A zero piece lifts to zero
+almost always by Lemma~\ref{lem:arc}. Changing $s$ to $s+1$ multiplies the
+lift by $T$.
+
+The product of two lifts near $s,t'$ is the lift of the product near $s+t'$.
+To check this, a reduction of $j+i$ by $L$ removes a factor $Q$ from $w_{j+i}$
+and decreases the integer used for the lift by $m$. The two changes compensate
+since $T^m=Q$.
+
+The subgroup of $\mathbb T$ generated by the two finite supports is finitely
+generated. Its torsion subgroup is cyclic, say of order $d$, and the quotient
+is free abelian. Order the quotient lexicographically. The largest occupied
+cosets of the two factors give the only pair that can contribute at their sum.
+Choose real representatives $s,t'$ for these cosets and group the pieces at
+$s+i/d,t'+j/d$ for $0\le i,j<d$, taking zeros for missing points.
+
+Write the two lists of lifts as coefficients of polynomials in $Z$. Their
+product in the coset of $s+t'$, using real representatives $s+t'+i/d$, is
+multiplication modulo
+\[
+                           Z^d-T^{-1}.
+\]
+Indeed crossing the end of the list shifts the real representative back by
+one. This polynomial is irreducible over $\mathbb Q(T)$. The positive $d$th
+root of $T^{-1}$ has degree $md$ over $\mathbb Q$ by the norm argument of
+Lemma~\ref{lem:arc} and generates a field containing $T$. Since $T$ has degree
+$m$, the relative degree is $d$.
+
+The two nonzero lists therefore have a nonzero product almost always. There
+are only $d$ entries, so they cannot all represent zero pieces.
+\end{proof}
+
+\subsection{Ranks of countable supports}
+
+First consider compact sets $K$ for which repeated deletion of
+isolated points eventually gives a finite nonempty set. The number
+of deletions needed to reach that set is the rank $\rho(K)$, and
+the remaining points are its top points. Finite nonempty sets have
+rank zero. In this case all the rank sums below are ordinary sums
+of integers.
+
+In general put $K^{(0)}=K$. At successor stages take accumulation
+points, and at limit stages take intersections. A nonempty countable
+compact metric space has a last nonempty derivative, which is
+finite~\cite{kechris}. Its index is $\rho(K)$ and its points are again
+the top points. Give a point the last index at which it remains.
+A clopen subset has derivatives obtained by restriction, so missing
+all top points strictly lowers its rank. Each derivative before the
+last is infinite.
+
+Use the natural sum $\alpha\oplus\beta$ of ordinals~\cite{lipparini}. In
+Cantor normal form add the integer coefficients at matching powers of
+$\omega$. This operation is commutative, associative and strictly increasing
+in each argument. We need the inequalities
+\[
+ \rho(K\cup K')\le\max(\rho(K),\rho(K')),\qquad
+ \rho(K+K')\le\rho(K)\oplus\rho(K').
+\]
+For the second, the point rank of $(x,y)$ in the product is at most the
+natural sum of the two point ranks. Indeed choose neighborhoods in which each
+point is the only point of its rank or higher. Every other pair there has
+strictly smaller natural sum. Transfinite induction now gives the bound. A
+continuous image of a compact metric space cannot increase the derivative
+rank. At a successor stage lift a sequence of distinct image points and take a
+convergent subsequence, and at a limit stage use compactness of the nested
+fibers. Apply this to addition. The union bound follows by the same argument
+on a disjoint union.
+
+Give a nonzero element the rank of its support. The zero element is below
+every rank. Take the vector space of elements of rank at most $\alpha$ modulo
+those of smaller rank, for each countable ordinal $\alpha$. The direct sum of
+these spaces is a graded algebra with degrees added by $\oplus$, by strict
+monotonicity and the two inequalities. A product of homogeneous classes is
+nonzero exactly when a product of representatives has the expected rank.
+
+We will rule out nonzero homogeneous classes with zero product. Degree zero
+times degree zero is already covered by Lemma~\ref{lim:finite}. The argument
+must also handle a degree-zero factor multiplying a higher-degree factor.
+
+\begin{lemma}\label{lim:components}
+On a countable compact $K\subset\mathbb T$, prescribe a finite set of
+translations. Join two points of $K$ if their difference is a prescribed
+translation or its negative. The components are uniformly finite. There is a
+clopen union of components containing any specified finite list of components
+and avoiding any disjoint finite list.
+\end{lemma}
+
+\begin{proof}
+If simple paths have unbounded length, compactness and a diagonal subsequence
+of their initial vertices and steps give an infinite simple path. The steps
+come from a finite set. Distinctness persists since no finite consecutive sum
+of steps on a simple path is zero on the circle. Shifting the starting point
+arbitrarily far along the infinite path and repeating the argument gives an
+infinite simple path in the first derivative of $K$. Every limiting vertex is
+an accumulation point since the original vertices are distinct.
+
+Iterate through the derivatives. At a limit stage, the spaces of infinite
+simple paths on the preceding derivatives are nested compact sets. Compactness
+holds in the encoding by initial vertex and step sequence, since each finite
+zero sum is forbidden by a closed condition on finitely many steps. This would
+give an infinite simple path on the finite last derivative, impossible. Thus
+path lengths are bounded. Finite degree then bounds the component sizes.
+
+The equivalence relation of belonging to the same component is closed, by the
+bound on lengths and the finite list of steps. Its quotient is compact
+Hausdorff and countable. Two disjoint finite closed sets there can be
+separated by a continuous function into $[0,1]$, followed by a cut at a value
+outside its countable image. Pull back the clopen separation.
+\end{proof}
+
+\begin{lemma}\label{lim:domain}
+The algebra $\mathcal A$ is an integral domain.
+\end{lemma}
+
+\begin{proof}
+Suppose $a$ has minimum degree $\alpha$ among nonzero homogeneous zero
+divisors. Among nonzero homogeneous elements killed by some positive power of
+$a$, choose $z$ of minimum degree $\beta$. Take the least $v\ge1$ with $a^v
+z=0$. Thus $a^{v-1}z\ne0$. At least one degree is positive by
+Lemma~\ref{lim:finite}. Let $A,B$ be representatives and put
+$\rho=\alpha\oplus\cdots\oplus\alpha\oplus\beta$ with $v$ copies of $\alpha$.
+The rank of $A^v B$ is strictly below $\rho$.
+
+Consider the $v+1$ factors in $A^v B$. On the union of their supports, their
+full sumset, the actual product support and $\{0\}$, take translations by all
+sums of top points from any sublist of the factors. Exclude the components of
+0, of all top points of the factors, and of the top points of the actual
+product if nonzero. This excludes only finitely many points. In each
+positive-rank factor we can still retain a point of any required rank or
+higher strictly below its top rank, since the corresponding derivative is
+infinite. Use Lemma~\ref{lim:components} to choose a clopen union of
+components with indicator $\psi$ doing this simultaneously.
+
+Then $A'=\psi A$, $B'=\psi B$ have strictly lower ranks when nonzero. A
+finite-support factor projects to zero. If the actual product is nonzero its
+projection also drops in rank. We have
+\[
+          \psi(A^v B)=v A^{v-1} A' B+A^v B'+E .
+\]
+To see the precise rank bound on $E$, subtract the sum of individual weights
+from the weight of the sum on the product of the supports. This difference is
+zero whenever all but at most one coordinate are top points, since adding a
+sum of top points preserves $\psi$ on the indicated set, and $\psi$ vanishes
+on all the top points of the factors and at zero. Partition into finitely many
+clopen rectangles on which the difference is constant. On every rectangle
+contributing to $E$ at least two coordinate sets miss their top points. Hence
+its rank is at most the natural sum with at least two factors' ranks replaced
+by strictly smaller ones.
+
+Each displayed term on the right before $E$ with nonzero projected factor has
+exactly its expected rank with just that one rank replaced. For the first term
+the leading class of $A'$ has lower degree than $a$ and hence is regular
+against homogeneous classes, while $a^{v-1}z\ne0$. For the second term the
+leading class of $B'$ has lower degree than $z$ and cannot be killed by any
+power of $a$.
+
+For finite ranks choose $\psi$ to retain a point of predecessor rank in each
+factor of positive rank. The largest rank obtained by projecting a single
+factor is then $\rho-1$. Every contribution to $E$ has rank below $\rho-1$,
+and the projected left side has rank below $\rho-1$ since the product already
+had rank below $\rho$.
+
+For general ranks, let $\lambda$ be the smallest exponent occurring in the
+Cantor normal form of $\rho$. Write $\rho=\sigma+\omega^\lambda$, removing one
+copy of its last power. If $\lambda=0$, retain a predecessor in a successor
+factor. Again the largest rank from a single projection is $\sigma$, the error
+is below it, and the left side is below it by the extra drop under $\psi$.
+
+If $\lambda>0$, choose $\psi$ to retain a point of sufficiently high rank
+below the top in a factor ending in $\omega^\lambda$. The resulting natural
+sums are cofinal in $\rho$, since all other factors have no terms below
+$\omega^\lambda$. We may exceed both $\sigma$ and the rank of the unprojected
+actual product. Every two-factor drop has rank below $\sigma$. Indeed each
+drop first decreases a coefficient at an exponent at least $\lambda$, and the
+lower tails cannot restore the first lost coefficient.
+
+In all cases the largest rank from a single projection exceeds the ranks on
+the left and in the error. Thus both displayed terms must be present at that
+same rank and their leading classes must cancel. Writing $a',z'$ for the
+projected leading classes gives
+\[
+             v a^{v-1}a'z+a^v z'=0 .
+\]
+Multiplying by $a$ gives $a^{v+1}z'=0$, contrary to the minimal degree of $z$.
+If only one projected factor could be nonzero, the contradiction already
+occurred at the rank comparison. This proves that products of nonzero
+homogeneous classes are nonzero. Taking leading classes proves that $\mathcal
+A$ is an integral domain.
+\end{proof}
+
+\subsection{Growth of the polynomial spaces}\label{sec:growth}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:limits}]
+The multiplier condition gives $F\in\mathcal A$, since the cost
+of its coefficients is $O(1+H_*+\log(t+1))=o(\ell)$.
+Cutting in a gap of the limiting positions gives a nonzero lift
+of $F$, so $F\ne0$ in $\mathcal A$. Reduction to the corresponding
+rationalized ultraproduct modulo $G$ kills $F$. By
+Lemma~\ref{lem:arc} the kernel contains no nonzero element supported
+on an arc of length less than $\epsilon$. Indeed we may enlarge the
+arc slightly, take a representative concentrated on its support and
+clear the fixed denominators. Its lift must vanish, since a nonzero
+lift would contradict $\log G\ge\epsilon s_0$.
+
+Take a small $\tau>0$ and split $F$ into $n$ pieces on arcs of length at
+most $\tau$, using a mesh of step between $\tau/2$ and $\tau$ whose
+endpoints miss the support. Then $n=o(1/\tau)$, since the occupied arcs lie
+in the $\tau$-neighborhood of a compact set of measure zero. Let $V_j$ be
+the rational span of monomials in the pieces of total degree at most $j$,
+including 1. For $j\le J_0=\lfloor\epsilon/(8\tau)\rfloor$, every monomial
+is supported in an arc of length at most $\epsilon/8$. Cover such arcs by a
+fixed list of $C_\epsilon$ arcs of length at most $\epsilon/2$, meaning that
+each short arc fits entirely inside one on the list.
+
+Grouping the spanning monomials gives a subspace of dimension at least $\dim
+V_j/C_\epsilon$ supported in one listed arc. It meets $F V_j$ only at zero.
+Both spaces lie in $V_{j+1}$, and multiplication by $F$ is injective by
+Lemma~\ref{lim:domain}. Hence $\dim V_{j+1}\ge(1+1/C_\epsilon)\dim V_j$.
+Iterating gives
+\[
+ (1+1/C_\epsilon)^{J_0}\le\dim V_{J_0}
+                      \le\binom{n+J_0}{n}=\exp(o(J_0)).
+\]
+The last estimate follows from $n=o(J_0)$ and
+$\binom{n+J_0}n\le(e(n+J_0)/n)^n$. Sending $\tau$ to zero gives a
+contradiction.
+\end{proof}
+
+\subsection{Applications to time and rank}
+
+Under the same coprimality and slope hypotheses, suppose the deficient times
+$j$ lie within $W=o(L)$ of $0$ or of a power of two at most $L$. On any
+subsequence, pass further so that $2^{\lfloor\log_2 L\rfloor}/L\to c$. Every
+limiting set of positions is contained in the countable compact set
+\[
+                       \{0,c,c/2,c/4,\ldots\}\pmod1.
+\]
+Indeed powers a bounded number of doublings below the largest give the
+displayed points, and all others tend to zero as that number tends to
+infinity. Theorem~\ref{thm:limits} applies with $m=1$ once $k=o(L)$ is
+checked. The same proof admits sums of a bounded number of such powers and
+finitely many translates, by passing to convergent subsequences of the scaled
+translates. Indeed $k=o(L)$, since any such limiting set has arbitrarily small
+neighborhoods in length and the times lie on the uniform grid of mesh $1/L$.
+
+For example take $W=\lfloor L/\log L\rfloor$ and the disjoint intervals
+\[
+                 [2^i,2^i+W),\qquad 2W\le 2^i\le L/2 .
+\]
+Lower by one every prefix there whose incoming balanced increment is two. The
+word remains admissible, since a decrease of the increment can occur only at a
+lowered prefix. Each interval contributes $(R-1)W+O(1)$ deficiencies by
+telescoping. Thus
+\[
+             k\sim (R-1)\frac{L\log_2\log L}{\log L}.
+\]
+This example has a growing number of intervals. A single interval of length
+$o(L)$ can also accommodate any prescribed $k=o(L)$, by taking the first $k$
+eligible times.
+
+In general closeness in $r_j$ says little about closeness in $j$.
+
+\begin{corollary}\label{lim:ranks}
+Fix an integer $d\ge1$ and $0<\eta<1$. Let $W\ge1$ satisfy $\log(L/W)\ge(\log
+L)^\eta$. Under the coprimality and slope hypotheses of
+Theorem~\ref{thm:limits}, suppose every deficient rank is at most $L/2$ and
+lies within $W$ of an integer with at most $d$ ones in its binary expansion.
+Then $\log b/\log\Delta\to1$, uniformly for all admissible choices of heights
+and subsets.
+\end{corollary}
+
+\begin{proof}
+Put $t_0=2L-S$ and $P_0=\log_2(L/W)$. The permitted ranks lie in $O_d((\log
+L)^d)$ intervals of length $2W$. Hence $k\ll_d W(\log L)^d=o(L)$. During a run
+of consecutive positive deficiencies, ranks decrease by $t_0$ at each step. An
+unwrapped increase by $S-L>L/2$ would leave the permitted half. Since each run
+can gain at most one unit in height per step,
+\[
+                   H_*\ll_d (\log L)^d(1+W/t_0).
+\]
+
+Choose a fixed integer $C$ with $\eta C>d+3$. From the integers $p$ in
+\[
+                 \log_2 L-P_0/2\le p\le\log_2 L-P_0/4
+\]
+take every $C$-element subset $E$ and put
+\[
+ \theta_E=\sum_{p\in E}2^{-p},\qquad u_E=\lfloor L\theta_E\rfloor.
+\]
+There are $\gg_C P_0^C$ subsets. Partition the unit square into $\lceil\log
+L\rceil$ by $\lceil(\log L)^{d+2}\rceil$ equal boxes. Two distinct subsets put
+$(\{L\theta_E\},\{S u_E/L\})$ in the same box. Subtract their values of
+$\theta_E,u_E$ to get $\theta,u$. For some integer $v$,
+\[
+ |L\theta-u|=o(1),\qquad m=|Su-Lv|\le L/(\log L)^{d+2}.
+\]
+The binary grid gives $|L\theta|\ge2^{P_0/4}$, while $|u|\ll_C 2^{P_0/2}$.
+Thus $0<|u|<L$, and coprimality gives $m>0$. This least absolute residue is at
+most $t_0|u|$. Consequently
+\[
+ \frac{mH_*}{L}\ll_d(\log L)^d
+     \left((\log L)^{-d-2}+\frac{W|u|}{L}\right)=o(1).
+\]
+Also $m(1+\log(k+1))=o(L)$.
+
+Choose a permitted binary center $z_j$ within $W$ of $r_j$. Uniformly on the deficient times,
+\[
+          mj/L\equiv\pm u r_j/L=\pm\theta z_j+o(1)\pmod1,
+\]
+since $W|u|/L=o(1)$ and $z_j\le L$. Modulo one, the last main term is a sum of
+at most $2Cd$ members of $\{0,\pm1/2,\pm1/4,\ldots\}$. This fixed finite
+sumset is compact and countable. Theorem~\ref{thm:limits} applies.
+\end{proof}
+
+\section{Deficiencies at powers of two}\label{sec:dyadic}
+Let $K_0=\lfloor\log_2 L\rfloor$ and take any subset
+$\mathcal I\subseteq\{0,\ldots,K_0-1\}$. Lower by one just the
+prefixes of ranks $2^i$ for $i\in\mathcal I$. These prefixes follow
+balanced increments of two since $2^i\le L/2<S-L$. Here
+$k=|\mathcal I|$. Put
+\[
+ F_{\mathcal I}(X)=1-(1-X)\sum_{i\in\mathcal I}X^{2^i}.
+\]
+By~\eqref{eq:Fe}, $F_{\mathcal I}(x)\equiv2F_e\pmod\Delta$.
+Since $\Delta$ is odd, $G=\gcd(\Delta,F_{\mathcal I}(x))$.
+
+\subsection{A limitation of simultaneous approximation}
+For the full family and $L$ sufficiently large, take any rotation difference
+$1\le h'<L$ in Section~\ref{sec:comparison} and any $1\le m<L$. Write
+$\eta=h'S\bmod L$ and $E$ for the largest $\|mj/L\|$ on the resulting support.
+A rank $r$ belongs to the support when $e_r\ne e_{r-\eta\bmod L}+[r<\eta]$. If
+$uS\equiv1\pmod L$, put $z=\|mu/L\|$ with $\|\cdot\|$ denoting distance to the
+nearest integer. Suppose $E<1/100$.
+
+For $\eta=1,2,3,4$ the support contains respectively
+$\{1\},\{2,3\},\{5,7\},\{3,4\}$. For $\eta=5$ it contains $\{3,7\}$ and for
+$\eta\ge6$ it contains $\{3,5\}$. Thus $z\le5E$ by integer combinations. For
+powers $r\ge4$ below $\eta$, $r-1$ belongs to the support, giving
+$\|rz\|\le6E$. At or above $\eta$ at most one power of two is missing, since a
+positive difference of two powers of two determines the pair. Starting at 1,
+all retained powers have $\|rz\|\le10E$ and successive ratios at most 4. No
+wrap is possible, so $rz\le10E$ even at the last retained power $r>L/8$. This
+contradicts $z\ge1/L$. Thus $E\ge1/100$ for every such $m,h'$.
+
+Theorem~\ref{thm:limits} and its application to ranks already
+give the qualitative conclusion for these patterns. The following
+estimate gives a rate.
+
+\begin{theorem}\label{thm:dyadic}
+Uniformly over all such pairs and subsets, as $L\to\infty$,
+\[
+ \frac{\log G}{\log\Delta}\ll\frac{(\log K_0)^{2/3}}{{K_0}^{1/6}},
+ \qquad
+ \frac{\log b}{\log\Delta}\longrightarrow1 .
+\]
+For the full family $\mathcal I=\{0,\ldots,K_0-1\}$ the first bound improves to
+\[
+              \frac{\log G}{\log\Delta}\ll
+                        \frac{\sqrt{\log K_0}}{{K_0}^{1/6}} .
+\]
+\end{theorem}
+A polynomial identity removes two blocks of powers. We reserve
+binary positions so that one group of terms survives in the lift.
+The estimate is asymptotic. The construction below requires
+$K\ge1$, hence $K_0/\log K_0\ge10^6$, even before the other
+size conditions. The finite computations do not reach this range.
+
+\subsection{Lifting a polynomial}
+Let $\Psi(X)=\sum_e c_eX^e\in\mathbb Z[X]$ satisfy $\Psi(x)=0$ modulo $G$,
+with $0\le e\le CL$ and coefficient sum $V=\sum_e|c_e|>0$. For an integer
+$1\le m<L$, let
+\[
+ j_e=he\bmod L,\quad n_e=\operatorname{nint}(mj_e/L),\quad
+ u_e=mj_e-Ln_e,\quad E=\max_{c_e\ne0}|u_e|/L ,
+\]
+where $\operatorname{nint}$ denotes a nearest integer with a fixed tie
+convention. In the field generated by the positive root $T^m=Q$, use
+\[
+ X_e=2^{(Sj_e-e)/L}3^{-j_e}T^{-n_e},\qquad
+                     \mathcal P=\sum_e c_e X_e .
+\]
+The notation $X_e$ also applies to exponents with zero coefficient. At $T=1$
+these expressions specialize modulo $G$ to $x^e$ and zero, respectively.
+
+\begin{lemma}\label{dy:1}
+If $\mathcal P\ne0$, then
+\[
+        \log G\le m(\log V+C\log2)+2R(\log2)EL .
+\]
+\end{lemma}
+\begin{proof}
+Use the norm and adjugate in Lemma~\ref{lem:arc}, now with the exact rank
+exponent. Put $z_e=u_e/m$. At each conjugate the lifted term is a root of
+unity times $2^{Rz_e-e/L}3^{-z_e}$. Its absolute value is at most $q^{EL/m}$,
+and its valuations above 2 and 3 are at least $-REL/m-C$ and $-EL/m$
+respectively, normalized on the rationals. Multiply these estimates over the
+$m$ conjugates to obtain the bound.
+\end{proof}
+
+To read a coefficient of $\mathcal P$ in the basis $1,T^{-1},\ldots,T^{1-m}$
+fix $0\le t<m$ and use the terms with $n_e\equiv t\pmod m$. They contribute
+\[
+ c_e 2^{(SJ_e-e)/L}3^{-J_e},\qquad
+ J_e=j_e-L(n_e-t)/m .
+\]
+In particular, $e-e'=S(J_e-J_{e'})-b'L$ for some integer $b'$.
+
+\begin{lemma}\label{dy:2}
+If this coefficient vanishes, split its terms in increasing $J_e$ order at
+every gap larger than $C+\log_2 V$. Each resulting group sums to zero.
+\end{lemma}
+\begin{proof}
+Cut between $J_e\le J$ and $J_e\ge J'$ at such a gap. After multiplication by
+$3^J$, the lower sum is a dyadic rational with absolute value at most
+$V2^{RJ}$, since $q>1$ and $e\ge0$. If nonzero, its 2-adic valuation is
+therefore at most $\log_2 V+RJ$. Every term of the upper sum has valuation at
+least $RJ'-C$, which is strictly greater. Cancellation is impossible unless
+the lower sum vanishes. Apply this at every cut.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dyadic} for small subsets] Write
+$a=|\mathcal I|$. If $a=0$, then $G=1$. For
+$1\le a\le K_0/(100\log K_0)$, approximate $h/L$ and the $a$ numbers $h2^i/L$
+simultaneously to within ${K_0}^{-2}$ after multiplication by some
+\[
+                    1\le m\le {K_0}^{2(a+1)}< L^{1/2}.
+\]
+This follows by placing the first ${K_0}^{2(a+1)}+1$ multiples, starting at
+zero, into equal boxes of side ${K_0}^{-2}$ in the unit cube. The last
+inequality holds for large $K_0$.
+
+Use $\Psi=F_{\mathcal I}$. Now $E\le2/{K_0}^2$, $C=1$ and $V\le1+2a$. After
+like terms are combined, every nonzero coefficient is $\pm1$. The indices
+$J_e$ in each basis coefficient are distinct, since the exponents are distinct
+modulo $L$ and $S$ is invertible modulo $L$. Their 3-adic valuations $-J_e$
+are distinct, so an occupied coefficient cannot vanish. Lemma~\ref{dy:1} gives
+$\log G\ll L/{K_0}^2$.
+\end{proof}
+
+For the remaining case suppose $a>K_0/(100\log K_0)$. We will enforce the
+separation in Lemma~\ref{dy:2} by a choice of binary positions before forming
+the polynomial.
+
+\subsection{An identity for two blocks}
+Take $\nu=3/2$ for the full family and $\nu=2$ otherwise. Let $M=2^r$ be the
+largest power of two at most $\sqrt{K_0}/(\log K_0)^\nu$, and set
+\[
+ d=\lceil4M^{2/3}\rceil,\qquad
+ H_0=\lceil20\log_2 K_0\rceil,\qquad
+ K=\left\lfloor\frac{1}{1000}\sqrt{\frac{K_0}{\log K_0}}\right\rfloor .
+\]
+All subsequent arguments concern sufficiently large $K_0$, so $d<M$.
+
+\begin{lemma}\label{dy:3}
+For any $f_1,f_2$ each a sum of a subset of the monomials $Y^{2^i}$ for $0\le
+i<r$, there is a nonzero integer polynomial $\Phi(A,Y_1,Y_2,W_1,W_2)$ of
+degree at most $d$ in each variable with
+\[
+       \Phi(f_1(Y_1)+f_2(Y_2),Y_1,Y_2,Y_1^M,Y_2^M)=0 .
+\]
+Its coefficient sum in absolute value is at most $\exp(O(d\log K_0))$ and its degree $d_A$ in $A$ is positive.
+\end{lemma}
+\begin{proof}
+There are $N_0=(d+1)^5$ candidate monomials. Their images have degree at most
+$d(1+3M/2)$ in each of two variables, so the number $J_0$ of output
+coordinates is at most $(2dM+1)^2<N_0/2$. Each column has coefficient sum at
+most $(2r)^d$. Put $B=2N_0(2r)^d$. Integer input vectors with entries from 0
+to $B$ give at most $(1+BN_0(2r)^d)^{J_0}<(B+1)^{N_0}$ possible outputs. Two
+vectors have the same image. Their difference gives the asserted polynomial.
+With no $A$, different monomials have distinct images since $d<M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dyadic} for the remaining subsets]
+For two positions $p_1<p_2$ in the middle half of the binary positions,
+separated by at least $10H_0$, take the blocks
+$[p_i-r,p_i)$ for $i=1,2$. In each block let $f_i$ include precisely the
+powers at offsets belonging to $\mathcal I$ after translation. Put
+\[
+ Y_i=X^{2^{p_i-r}},\quad W_i=X^{2^{p_i}},\qquad
+ B_0(X)=\sum_{j\in \mathcal I\ \mathrm{outside\ both\ blocks}}X^{2^j}.
+\]
+Define the integer polynomial
+\[
+ \Psi(X)=(1-X)^{d_A}\Phi\left(\frac{1}{1-X}-B_0(X),Y_1,Y_2,W_1,W_2\right).
+\]
+Since $1-x$ is a unit, the original congruence gives $\Psi(x)=0$ modulo $G$.
+
+\par\smallskip\noindent\emph{Choosing the blocks.}
+
+Every term in the expansion, before collecting like terms, has an exponent
+\[
+ e=b_1 2^{p_1-r}+b_2 2^{p_2-r}+
+        \sum_{\lambda=1}^{s}2^{i_\lambda}+w ,
+ \qquad 0\le s,w\le d_A .
+\]
+Here $b_i=y_i+Mz_i$ for the degrees $0\le y_i,z_i\le d$ of $Y_i,W_i$, and the
+$i_\lambda$ are outside the two blocks. In particular $e\le 3dL$ and it is a
+sum of at most $5d$ powers of two for large $K_0$, by expanding $b_i,w$ in
+binary. The total absolute coefficient sum, including repetitions, is at most
+$\|\Phi\|_1(2K_0+2)^d$. Thus we can fix an absolute constant $C_0$ such that
+$B_*=\lceil C_0 d\log K_0\rceil$ exceeds $3d+\log_2 V$ for every nonzero such
+$\Psi$.
+
+\emph{First property.} For each integer
+\[
+ \xi=jS-b'L,\qquad |j|\le B_*,\qquad |\xi|\le3dL ,
+\]
+that is a sum of at most $10d$ signed powers of two with nonnegative
+exponents, choose just one such representation (empty for zero). Exclude all
+positions within $3H_0$ of its occupied positions. There are $O(d^2\log K_0)$
+candidate integers, since each $j$ allows $O(d)$ integers $b'$. Thus at most
+\[
+                   O(d^3(\log K_0)^2)
+                   =O(K_0/(\log K_0)^{2\nu-2})
+\]
+positions are excluded. This is $o(K_0)$ in the full case and $o(K_0/\log K_0)$ otherwise.
+
+\emph{Second property.} In $[K_0/4,3K_0/4]$ take unexcluded positions spaced
+at least $10H_0$ apart. A greedy choice gives more than $K^2$ positions.
+Pigeonhole the pairs of fractional parts of $L2^{-p},S2^{-p}$ in $K^2$ equal
+squares. This gives two selected positions $p_1<p_2$ such that, for
+$\theta=2^{-p_1}-2^{-p_2}$, some integers $u,v$ satisfy
+\[
+ |L\theta-u|,\ |S\theta-v|\le 1/K,\qquad
+                   1\le m=|Su-Lv|\le3L/K .
+\]
+Indeed $0<u<L$ and $L,S$ are coprime. After choosing the blocks we can still
+select $d_A$ unexcluded positions $w_1,\ldots,w_{d_A}$ in $\mathcal I$ spaced
+at least $10H_0$ from one another, from $p_1,p_2$, and from 0. This costs only
+$O((d+1)H_0)$ more positions and $|\mathcal I|>K_0/(100\log K_0)$.
+
+\par\smallskip\noindent\emph{An isolated group of terms.}
+Fix a nonzero monomial of $\Phi$ of highest $A$-degree $d_A$ with coefficient
+$c$. Use its two integers $b_1,b_2$ from the expansion above and put
+\[
+              e_* = b_1 2^{p_1-r}+b_2 2^{p_2-r}
+                         +\sum_{\lambda=1}^{d_A} 2^{w_\lambda}.
+\]
+Taking all $d_A$ factors from $-B_0$ and using each selected outside position once gives the group
+\[
+                 c(-1)^{d_A} d_A!\,X^{e_*}(1-X)^{d_A} .
+\]
+
+\emph{Isolation.} If any expanded term differs in exponent from any $e_*+w$,
+$0\le w\le d_A$, by an integer $\xi$ as above, then it belongs to this
+group. Indeed the difference has a representation by at most $10d$ signed
+powers, so we may use its chosen representation. Subtract the two exponents
+and that representation to form a zero sum of at most $20d$ signed powers.
+
+At each center $t=w_\lambda$, reduce the equality modulo $2^{t+H_0}$. All
+summands with exponents below $t-H_0$ together have absolute value at most
+$20d\,2^{t-H_0}<2^{t-3}$. Those above the window disappear. The chosen
+representation has no term in the window. The two block contributions and $w$
+on either side are outside it, by spacing and the bounds on $b_i,w$. The
+target term $2^t$ therefore requires at least one outside power of the
+competing term in this window.
+
+These $d_A$ windows are disjoint and exhaust the budget $s\le d_A$.
+Repetitions count against the same budget. Each window therefore contains just
+one competing power. Its exponent must be $t$, since any other power in the
+window differs from $2^t$ by at least $2^{t-1}$ modulo $2^{t+H_0}$ in least
+absolute residue. Cancel the matched powers. Apply the same reduction at
+$t=p_i-r$, where the chosen representation still avoids the window. Now the
+difference of the two block coefficients, times $2^t$, must vanish since both
+coefficients are below $2^{H_0-2}$. Hence both $b_i$ agree. They uniquely
+determine the four degrees since $d<M$. Taking $d_A$ outside powers requires
+$A$-degree $d_A$, proving isolation.
+
+\emph{Consequence.} The group survives in $\Psi$ with exactly the displayed
+coefficients, by taking $\xi=0$. If the lift vanished, every basis
+coefficient of the lift would vanish. In each such coefficient
+Lemma~\ref{dy:2} splits the sum at gaps exceeding $B_*$. No resulting group
+can contain both a selected and an unselected term, since an adjacent pair of
+the two types would have exponent difference $\xi$ as above. Thus the lift
+of the entire displayed group would vanish.
+
+For every exponent $e$ in the expansion above,
+\[
+ \|mj_e/L\|=\|ue/L\|\le\|\theta e\|+3d/K .
+\]
+The equality uses $m=\pm(Su-Lv)$ and $Sj_e\equiv e\pmod L$. A block term $b_i
+2^{p_i-r}$ costs at most $d/M$ in distance to an integer from its own part of
+$\theta$, since $b_i/M=z_i+y_i/M$. Its other contribution is integral for the
+upper block and $O(d2^{p_1-p_2})$ for the lower one. Each outside power
+contributes at most $1/(2M)$ from each part of $\theta$, because its position
+is either at least $p_i$ or strictly below $p_i-r$. The small shift $w$
+contributes at most $d2^{-p_1}$. Therefore
+\[
+                    E\ll d/M+d/K=o(1).
+\]
+
+For $0\le w\le d_A$, the least absolute residue $u_{e_*+w}$ defined above is
+exactly $u_{e_*}+wu_1$. Indeed these integers agree modulo $L$ and
+\[
+        |u_{e_*}|/L\le E,\qquad d_A|u_1|/L\le d(2^{-p_1}+1/(KL))=o(1).
+\]
+Since the lift uses the positive real root, its formula
+$X_e=2^{(Su_e-me)/(Lm)}3^{-u_e/m}$ gives
+$X_{e_*+w}=X_{e_*}X_1^w$. The isolated group consequently lifts to
+\[
+                c(-1)^{d_A} d_A!\,X_{e_*}(1-X_1)^{d_A}\ne0.
+\]
+Indeed $X_1^m=2^{(Su_1-m)/L}3^{-u_1}$, and equality to 1 would force $u_1=m=0$. Thus the lift cannot vanish.
+
+Apply Lemma~\ref{dy:1} with $C=3d$ and $\log V=O(d\log K_0)$. Uniformly in $L,S$ this gives
+\[
+ \frac{\log G}{L}\ll\frac{d\log K_0}{K}+\frac{d}{M}
+ \ll {K_0}^{-1/6}\left((\log K_0)^{3/2-2\nu/3}+(\log K_0)^{\nu/3}\right).
+\]
+For $\nu=3/2$ both logarithmic exponents are $1/2$. For $\nu=2$ the larger is
+$2/3$. Since $\log\Delta\asymp L$, this proves Theorem~\ref{thm:dyadic}.
+\end{proof}
+
+\emph{The exponent $1/6$.} The count in
+Lemma~\ref{dy:3} balances $d^5$ monomials against $O((dM)^2)$
+coefficients, giving $d\asymp M^{2/3}$. Ignoring logarithmic factors,
+$M$ and $K$ are of order $K_0^{1/2}$, so $d/M$ and $d/K$ are
+both of order $K_0^{-1/6}$.
+
+With $r_0\ge2$ blocks the same count would compare $d^{2r_0+1}$
+with $O_{r_0}((dM)^{r_0})$, giving $d\asymp M^{r_0/(r_0+1)}$
+for fixed $r_0$. The present bound for the number of excluded
+positions is $O(d^3(\log K_0)^2)$. To keep this bound below $K_0$
+one can take $d$ at most of order $K_0^{1/3}$ up to logarithms.
+Then $d/M\asymp d^{-1/r_0}$ gives at best the exponent $1/(3r_0)$.
+This calculation limits the present argument. It leaves open whether a different construction can improve the exponent.
+
+\section{How often a large power of five cancels}\label{sec:five}
+Take the full family in Section~\ref{sec:dyadic} and
+$S=\lceil\alpha L\rceil$, with $\gcd(L,S)=1$. Here
+$k=\lfloor\log_2 L\rfloor$. Write $F_k$ for the polynomial of the
+full family, so
+\[
+ F_k(Z)=1+(Z-1)\sum_{i=0}^{k-1}Z^{2^i},\qquad
+ G=\gcd(\Delta,F_k(x)).
+\]
+We count the indices of dyadic intervals containing at least one
+example. Each qualifying interval counts once.
+
+\begin{theorem}\label{thm:five}
+For $0<c<1/5.116201$ the set of positive integers $k$ for which
+some such pair in $2^k\le L<2^{k+1}$ has $5^{v_5(G)}\ge L^c$
+has natural density $341/1200$. Moreover $G\ge L^{1/2-o(1)}$ on
+an infinite subsequence of this family.
+\end{theorem}
+
+\subsection{Primitive roots and their density}
+Call a 5-adic unit primitive if it generates the units modulo 25. Its order
+modulo $5^e$ is then $4\cdot5^{e-1}$ by the binomial theorem. Both 2 and 3 are
+primitive, as their fourth powers are 1 modulo 5 but not modulo 25. If $25\mid
+G$, the relation $x^L=1/2$ forces $x$ to be primitive modulo 25, so $x\bmod5$
+is 2 or 3.
+
+\emph{Simple roots modulo 5.} For $k\ge2$, $F_k(2)\equiv k$ and $F_k(3)\equiv1+2k$
+modulo 5. At a root, the derivatives are respectively $2+3\cdot2^k$ and
+$4\cdot2^k$ modulo 5, by summing the differentiated powers. The unique lifts
+of 2 and 3 of order four modulo 25 are 7 and 18. Directly
+\[
+     F_k(7)\equiv 6k,\qquad F_k(18)\equiv 6+17k\pmod{25}.
+\]
+By Hensel's lemma, $F_k$ has a primitive 5-adic root $z$ with
+$F_k'(z)\not\equiv0\pmod5$ precisely in the following cases.
+\[
+ (5\mid k,\ 20\nmid k,\ 25\nmid k)
+ \quad\mathrm{or}\quad(k\equiv2\pmod5,\ k\not\equiv7\pmod{25}).
+\]
+These disjoint conditions give 12 and 16 classes modulo 100.
+
+\emph{The singular case.} Only $k=20s$ at the root 2 remains. Summing the
+four-term cycle of $2^{2^i}$ modulo 25 from $i=2$ gives $F_{20s}(2)\equiv-5s$.
+The derivative vanishes modulo 5, so lifting even to 25 requires $k=100n$. For
+$n\ge1$ put
+\[
+                Z=2+5T,\qquad g_n(T)=F_{100n}(Z)/25\in\mathbb Z[T].
+\]
+We claim, coefficientwise, that
+\[
+ g_1(T)\equiv 3T^2+3T-1\pmod5,\qquad
+ g_{n+5^j}(T)-g_n(T)\equiv4\cdot5^j\pmod{5^{j+1}}\quad(j\ge0).
+\]
+For the first calculation work modulo 125. Starting at $(a,b,c)=(2,5,0)$
+iterate $(a^2,2ab,2ac+b^2)$, the coefficients of the square through degree
+two. Sum the first 100 triples including the initial triple. Multiplying the
+sum by $1+5T$ and adding 1 gives $(100,75,75)$ modulo 125. All higher
+coefficients are divisible by 125.
+
+To prove the second congruence set $m=j+2$ and $W=Z^4\equiv1\pmod5$. The extra
+$4\cdot5^m$ terms are $W^{2^{i-2}}$. Since $W^{5^m}\equiv1\pmod{5^{m+1}}$ and
+2 is primitive, their exponents run five times through the units modulo $5^m$.
+For any polynomial $V\equiv1\pmod5$ the geometric sum of length $5^a$ starting
+at exponent zero is $5^a$ modulo $5^{a+1}$. Indeed expand in $V-1$. For degree
+$r\ge1$, the factor $\binom{5^a}{r+1}(V-1)^r$ has valuation at least
+$a-v_5(r+1)+r\ge a+1$.
+
+Subtract the length $5^{m-1}$ sum for $W^5$ from the length $5^m$ sum for $W$.
+The unit sum is $-5^{m-1}$ modulo $5^m$. Multiply by $5(Z-1)$ and divide by 25
+to obtain the claimed step.
+
+It follows that $g_n(T)\equiv3T^2+3T-n\pmod5$. Its derivative has one simple
+zero modulo 5, which lifts to $c_n\equiv2\pmod5$. Polynomial expansion gives
+\[
+             g_n(c_n+y)=g_n(c_n)+y^2 U_n(y),\qquad U_n(y)\equiv3\pmod5.
+\]
+A primitive root exists exactly when $a_n=-g_n(c_n)/3$ is a square in $\mathbb
+Z_5$, including zero. Necessity follows since every unit congruent to 1 modulo
+5 is a square. For $a_n=s^2\ne0$, solve $t^2U_n(st)=3$ from $t\equiv\pm1$ by
+Hensel and take $T=c_n+st$. Primitivity excludes only $T\equiv1\pmod5$. At
+least one choice survives. For $a_n=0$ take $T=c_n$.
+
+The coefficient step also gives $c_{n+5^j}\equiv c_n\pmod{5^{j+1}}$ by
+differentiating and using uniqueness. Hence $a_{n+5^j}-a_n$ is $5^j$ times a
+fixed unit modulo $5^{j+1}$. Explicitly the unit is $-4/3$ modulo 5. Taking
+zero through four successive steps of size $5^j$ fixes the first $j$ digits
+and runs through all possibilities for the next. Induction gives a permutation
+modulo every $5^r$ and periodicity modulo $5^r$ in $n$.
+
+The density of $n$ giving squares is $\sum_{i\ge0}2/5^{2i+1}=5/12$, since the
+valuation must be even and the leading unit digit 1 or 4. The undecided tail
+at precision $r$ has density $5^{-r}$. Thus the full density of primitive-root
+indices is
+\[
+                      \frac{28}{100}+\frac1{100}\frac5{12}=\frac{341}{1200}.
+\]
+
+\subsection{Realizing the congruences}
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+Let $\mu=5.116201$. By Bondareva, Luchin and Salikhov \cite[Theorem~1]{bls}
+with constant coefficient zero, $|q\alpha-p|\gg q^{1-\mu}$ for large $q$ and
+$p/q$ near $\alpha$. This input is asymptotic. The finite bounds for integer
+cycles used only~\cite{simons}.
+
+Fix $0<c<c'<1/\mu$ and set $N_0=2^k$. For any $k$ admitting a primitive 5-adic
+root, let $z$ be its reduction modulo $5^e$, where $5^e\le N_0^{c'}<5^{e+1}$.
+Prescribe $L,S$ modulo $d=4\cdot5^{e-1}$ by
+\[
+                  z^L=1/2,\qquad z^S=1/3\pmod{5^e}.
+\]
+Both classes are units modulo $d$ since both right sides generate the unit
+group. Any coprime solution has $5^e\mid\Delta$ and $x\equiv z$ by the
+definition of $x$, since $2^{(hS-1)/L}3^{-h}\equiv z^{-(hS-1)+hS}$. Hence
+$5^e\mid G$.
+
+Choose consecutive convergents $p'/q',p/q$ of $\alpha$ so that $q$ is the last
+denominator at most $N_0^{1-1/\mu}$. The next denominator $q_+$ satisfies
+$q_+\ll q^{\mu-1}$ by the lower bound and $|q\alpha-p|<1/q_+$. Thus $q\gg
+N_0^{1/\mu}$. Write
+\[
+ (L,S)=a(q,p)+b'(q',p'),\qquad
+ (a,b')\longmapsto (L/N_0,S-\alpha L).
+\]
+Both columns have size $O(N_0^{-1/\mu})$, as both errors are bounded by $1/q$.
+The determinant has absolute value $1/N_0$. The preimage of $(1,2)\times(0,1)$
+contains an axis-parallel square of side $\gg N_0^{1/\mu}$ about the preimage
+of its center, whose coordinates are $O(N_0^{1-1/\mu})$.
+
+Unimodularity transfers the required classes to two classes modulo $d$ with no
+common prime factor dividing $d$. Choose any nonzero $a$ in the square in its
+class. The second coordinate has $M\gg N_0^{1/\mu-c'}$ consecutive choices
+along its progression. For each prime dividing $a$ but not $d$ exclude one
+class of progression indices. Let $\omega$ count distinct prime divisors. Each
+square-free divisor formed from these primes contributes an error of at most
+one when counting the indices in its class. Inclusion and exclusion leave at
+least
+\[
+                       M2^{-\omega(|a|)}-2^{\omega(|a|)}>0
+\]
+choices for large $k$, since $\omega(|a|)!\le |a|$ gives $\omega(|a|)=o(\log
+N_0)$. This supplies a coprime pair with $N_0<L<2N_0$, $S=\lceil\alpha
+L\rceil$ and $5^e>N_0^{c'}/5>L^c$.
+
+For the reverse inequality fix a precision $r\ge1$. In a qualifying window
+with sufficiently large $k$, $5^{r+2}\mid G$. Thus $x$ is a primitive root of
+$F_k$ at that precision. Outside the 28 classes from simple roots modulo 5 only $k=100n$ remains.
+There $g_n(T)\equiv0\pmod{5^r}$ forces $a_n$ to be a square modulo $5^r$ by
+the expansion about $c_n$. Unless $5^r\mid a_n$, this forces an actual 5-adic
+square. The additional upper density among all indices is at most
+$5^{-r}/100$. Let $r$ tend to infinity. This proves the density assertion.
+
+The density counts windows where the 5-part alone reaches the threshold. Other
+primes may give other windows for $G$. For the last assertion, fix
+one of the 28 classes modulo 100. For each successive convergent
+denominator $q$ take the last $k$ in this class with $2^k\le q^2$.
+Then $2^k\asymp q^2$ and both columns in the linear map above are $O(N_0^{-1/2})$. The same
+square and sieve argument works for every fixed exponent below $1/2$ on that
+subsequence. Taking a diagonal subsequence proves the claim.
+\end{proof}
+
+\section{Repeated slopes and the fraction that cancels}\label{sec:repeated}
+We return to general $D$. When $D>1$ the binomial used in the
+norm factors over $\mathbb Q$. This allows an exact zero in one
+factor to account for a positive fraction of the cancellation.
+The example in Section~\ref{sec:large} shows why this must be taken
+into account even for words of least period $L$.
+
+Write $L=D\ell,\ S=Ds$, with $\gcd(s,\ell)=1$. Put
+\[
+ Q_0=2^s/3^\ell,\qquad \Delta_0=2^s-3^\ell,\qquad
+ W_0=\Delta/\Delta_0 .
+\]
+Suppose $D$ is fixed, $R$ tends to an irrational number (in particular $\log_2
+3$), and $k\ge1$. Let $1\le h<\ell$ satisfy $hs\equiv1\pmod\ell$.
+
+\emph{Approximation condition.} Choose $m\ge1$ and integers $n_i$ for $0\le
+i<\ell$, extended by $n_{i+a\ell}=n_i+am$. Require
+\[
+ E=\max_{j:\ d_j>0\ \mathrm{or}\ j=h}|mj/\ell-n_j|=o(1),
+ \qquad m(H_*+1+\log(k+1))=o(\ell).
+\]
+One may take nearest integers throughout. The simultaneous approximation in
+the proof of Corollary~\ref{cor:small}, now with scale $\ell$, proves this for
+$k=o(\log L)$ or for a bounded number of intervals of total length $o(L)$.
+
+\begin{theorem}\label{thm:degree}
+Suppose $D$ is fixed, $R$ has an irrational limit, $k\ge1$ and the
+approximation condition holds. Put $n=Dm$ and form the Laurent polynomial
+\[
+ \mathcal D(T)=\sum_{j:\,0\le j<L,\ d_j>0}
+       c_j 2^{B_j}3^{-j} T^{-n_j},
+ \qquad c_j=2(1-2^{-d_j}).
+\]
+Let $\mathcal P$ be its monic polynomial greatest common divisor with $T^n-Q$
+over $\mathbb Q$, clearing powers of $T$ if necessary. Then
+\[
+ \boxed{\quad \frac{\log G}{\log\Delta}
+         =\frac{\deg \mathcal P}{n}+o(1),\qquad m\mid\deg \mathcal P .\quad}
+\]
+For all sufficiently large $L$ the error is $O(E+(m(H_*+1+\log(k+1))+\log
+L)/\ell)$ for fixed $D$. Thus the determinant can measure cancellation even
+when it vanishes.
+\end{theorem}
+\begin{proof}
+\emph{The factor $W_0$.} The balanced numerator is a multiple of $W_0$ by
+geometric summation. Hence $\mathcal D(1)$ equals $-2N/3^{L-1}$ modulo $W_0$.
+Let $J_0$ be the absolute numerator of $\mathcal P(1)$ in lowest terms. The
+positive root $Q^{1/n}$ does not annul $\mathcal D$, whose nonzero
+coefficients are positive. Its minimal polynomial is $T^m-Q_0$ by the norm
+argument. Thus $\mathcal P$ divides $(T^n-Q)/(T^m-Q_0)$. The polynomial
+$(T^n-Q)/(T^m-Q_0)$ evaluated at 1 is $W_0$ times a unit of $\mathcal R$. All
+monic factors have coefficients in $\mathcal R$ by Gauss's lemma. Evaluation
+at 1 now gives $J_0\mid W_0$ and $J_0\mid N$, since $\mathcal P$ also divides
+$\mathcal D$ in the Laurent ring over $\mathcal R$.
+
+Let $U=(T^n-Q)/\mathcal P$. The determinant of multiplication by $\mathcal D$
+modulo $U$ is nonzero. Its numerator is divisible by $\gcd(N,W_0)/J_0$, since
+this integer divides both $\mathcal D(1)$ in $\mathcal R$ and $U(1)$ in
+$\mathcal R$. Use the adjugate as in Lemma~\ref{lem:arc}. For each root of
+$T^n-Q$, the monomial indexed by $j$ has exponents of 2 and 3 equal to
+\[
+ Rz-\{jR\},\ -z,\qquad z=j-n_j\ell/m,\qquad |z|\le E\ell/m .
+\]
+The coefficients $c_j$ are at most 2 with 2-adic valuations at least $1-H_*$.
+Using at most $n$ factors in the product bounds its log numerator by
+\[
+                 O\bigl(n(H_*+1+\log(k+1))+EL\bigr).
+\]
+
+Write $f=\deg \mathcal P$. At 2 and 3 the valuations of $\mathcal P(1)$ are
+$0$ and $-fL/n$. Each complex root has modulus $Q^{1/n}$. It follows that
+$J_0\le2^{fS/n+f}$. The same bound for $U(1)$ and the product formula
+$J_0|\operatorname{num} U(1)|=\Delta$ show $\log J_0=(f/n)\log\Delta+O(n+\log
+L)$. For any root of $T^n-Q$ of degree $e$, taking norms gives $n\mid Se,Le$,
+so $m\mid e$ and $m\mid f$.
+
+\emph{The principal factor $\Delta_0$.} Write $w_i=2^{B_i}3^{-i}$ and $\xi=w_h
+T^{-n_h}$. Modulo $\Delta_0$, $w_i\equiv w_h^{\,is\bmod\ell}$ and
+$w_h^\ell\equiv1/2$. Indeed $hs=\ell B_h+1$, so $w_h^{s}\equiv1/3$ as well.
+Summing the geometric series for each balanced block gives
+\[
+ D-(1-w_h)\mathcal D(1)\equiv 2(1-w_h)N/3^{L-1}\pmod{\Delta_0}.
+\]
+Use $D-(1-\xi)\mathcal D(T)$ modulo $T^m-Q_0$. If nonzero there, its norm
+bounds $\log\gcd(N,\Delta_0)$ by the same order as above, allowing products of
+two monomials and the constant $D$.
+
+Suppose instead that it is zero. Put $r=m/\gcd(m,n_h)$, $v=rh-rn_h\ell/m$,
+$u=rB_h-rn_hs/m$. Then $\xi^r=2^u3^{-v}$ and $sv-\ell u=r$. Since $r/\ell\to0$
+and $R$ has an irrational limit, $u,v$ have the same sign and both absolute
+values tend to infinity. Average $\mathcal
+D=D(1+\xi+\cdots+\xi^{r-1})/(1-\xi^r)$ over the $m$ roots. The mean of $T^i$
+is zero unless $m\mid i$, when it is $Q_0^{i/m}$. Thus the mean of $\mathcal
+D$ lies in $\mathcal R$, and all the displayed positive powers of $\xi$
+average to zero. This gives $D/(1-2^u3^{-v})\in\mathcal R$, forcing
+$|2^{|u|}-3^{|v|}|\mid D$, impossible by~\eqref{eq:logs}. Finally
+$G\le\gcd(N,W_0)\gcd(N,\Delta_0)$.
+\end{proof}
+
+\subsection{Sharp bounds for prime powers}\label{sec:primepower}
+
+\begin{theorem}\label{thm:powers}
+Under the hypotheses of Theorem~\ref{thm:degree}, suppose $L$ is the least
+period and $D=p^a$ is a fixed prime power. Unless $D=4$ and $\ell$ is even,
+\[
+ \frac{\log b}{\log\Delta}\ge
+               \frac{1+\varphi(D)}{D}-o(1).
+\]
+In the exceptional case the bound is $1/2-o(1)$. Both bounds are sharp. In
+particular every fixed prime $D$ gives convergence to 1.
+\end{theorem}
+\begin{proof}
+At a root of $T^{Dm}=Q$, set $\omega=Q_0 T^{-m}$. For each primitive $D$th
+root $\omega$, consider $T^m=Q_0/\omega$ over $K=\mathbb Q(\omega)$. We first
+check that its degree is $m$, with $m/2$ also possible when $D=4$ and $\ell,m$
+are even.
+
+Indeed put $\tau=Q_0^{1/m}>0$. Each root is $\tau$ times a root of unity. Any
+nonzero coefficient $j$ places below the leading term of a monic irreducible
+factor is $\tau^j$ times a nonzero element of a cyclotomic field. Thus
+$\tau^j$ belongs to a cyclotomic field. All conjugates of this real element
+are real, since the Galois group is abelian. They are therefore among
+$\pm\tau^j$. Hence $\tau^{2j}$ is rational, giving $m\mid2j$ by coprimality of
+$s,\ell$.
+
+A proper irreducible factor must consequently be $T^{m/2}-\beta$ with
+$\beta\in K$ and $\beta^2=Q_0/\omega$. This forces $\sqrt{Q_0}\in\mathbb
+Q(\zeta_{2D})$, where $\zeta_j$ denotes a primitive $j$th root of unity. Up to
+a rational multiple this square root is $\sqrt2,\sqrt3$ or $\sqrt6$, all in
+$\mathbb Q(\zeta_{24})$. The intersection of the two cyclotomic fields is
+$\mathbb Q(\zeta_{\gcd(2D,24)})$ by the degree formula for their compositum.
+For odd $D$ and for $D=2$ the intersection has real subfield $\mathbb Q$. For
+powers of 2 with $D\ge4$ the only possibility is $\sqrt2$, requiring $\ell$
+even and $s$ odd. If $8\mid D$, then $\sqrt2\in K$ already, which would put a
+primitive $2D$th root in $K$, impossible. This proves the degree assertion.
+
+The $m$ roots with $\omega=1$ are already known to survive. We next show that
+for each primitive $\omega$ the roots above it cannot all annul $\mathcal D$.
+
+Fix a primitive $\omega$ and suppose $\mathcal D$ vanishes at every root of
+$T^m=Q_0/\omega$. Its reduction modulo this binomial is zero. To read one
+coefficient, fix $0\le t<m$. For every $0\le i<\ell$ with $n_i\equiv t\pmod
+m$, replace $i$ by
+\[
+                 u=i-\ell(n_i-t)/m .
+\]
+Write $I_t$ for these integers $u$. Then $n_u=t$. Replacing the representative
+cyclically permutes its $D$ copies and leaves the evaluated sum unchanged
+since $T^{Dm}=Q$.
+
+The coefficient of $T^{-t}$, using the basis $1,T^{-1},\ldots,T^{1-m}$, is
+\[
+ \sum_{u\in I_t} 2^{B_u}3^{-u}\sum_{a=0}^{D-1}c_{u+a\ell}\omega^a
+       =-2\sum_{a=0}^{D-1}\omega^a
+                    \sum_{u\in I_t} 2^{A_{u+a\ell}-as}3^{-u}.
+\]
+Here $c_j=0$ at a nondeficient position. The constant terms disappear since
+$\sum_a\omega^a=0$. The minimal polynomial of $\omega$ is
+$1+X^{D/p}+\cdots+X^{(p-1)D/p}$. Vanishing forces the inner rational sums at
+$a$ and $a+D/p$ to be equal whenever both are in range, by comparing
+coefficients after division by that polynomial.
+
+These equalities hold term by term. In the difference of two sums, each
+nonzero term has 2-adic valuation equal to the smaller of its two integer
+exponents of 2. These minima strictly increase with $u$, so the first nonzero
+term cannot cancel. Consequently $d_{j+L/p}=d_j$ for every $j$. Balanced
+increments are $\ell$-periodic, so this would give period $L/p$, a
+contradiction.
+
+For each primitive $\omega$, irreducibility now leaves all $m$ roots outside
+$\mathcal P$, or at least $m/2$ in the exceptional case. Together with the $m$
+principal roots this proves the two lower bounds. The components of
+intermediate order have been left unrestricted. They account for the possible
+loss in the next example.
+
+\emph{Sharpness in the ordinary case.} Lower prefix 2 by one in the first
+$D/p$ copies of the balanced block. This is admissible since $B_2-B_1=2$. A
+period must be a multiple of $\ell$ by the reduced mean slope, and the
+consecutive set of affected copies has no nontrivial cyclic symmetry. Here
+$\mathcal D$ is a nonzero monomial times $\sum_{a=0}^{D/p-1}\omega^a$. This
+sum vanishes at every nontrivial $D$th root of order dividing $D/p$ and
+nowhere else among the $D$th roots. Theorem~\ref{thm:degree} gives equality in
+the limit.
+\end{proof}
+
+\subsection{The exceptional case of four copies}
+
+Let $\ell$ be a large power of 2, $s$ the least odd integer above $\ell\log_2
+3$, and $L=4\ell$, $S=4s$. Then $D=4$, $Q<2^8$ and $R\to\log_2 3$. Write
+$j_0=\ell/2$. Prescribe deficits as follows and set every unlisted deficit to
+zero.
+\[
+\begin{array}{c|c|cccc}
+ a & d_{a\ell}&d_{a\ell+j_0}&d_{a\ell+j_0+1}&d_{a\ell+j_0+2}&d_{a\ell+j_0+3}\\ \hline
+ 0&0&1&2&0&0\\
+ 1&0&0&1&1&2\\
+ 2&1&1&1&1&2\\
+ 3&1&0&1&1&2
+\end{array}
+\]
+At $j_0$ the phase is $1/2$ and the preceding increment is two. The next three
+increments are $2,1,2$. Each positive increase of deficit is therefore
+permitted, including those at block boundaries. The boundary pattern forces
+least period $4\ell$. There are 14 deficiencies, so $\delta\asymp1/L$.
+
+In Theorem~\ref{thm:degree} take $m$ even, $m=O(\sqrt\ell)$, with
+$\|mh/\ell\|=O(1/\sqrt\ell)$ by pigeonholing multiples of $2h/\ell$. Use
+nearest integers. In the first block the four offsets starting at $j_0$ have
+$n_i=m/2$ for large $\ell$. On a root of $T^{4m}=Q$, put
+\[
+ Z=2^{(s-1)/2}3^{-\ell/2}T^{-m/2},\qquad \omega=Q_0T^{-m}=2Z^2 .
+\]
+Substitution gives
+\[
+ 27\mathcal D(T)=27(\omega^2+\omega^3)
+            +Z(81+108\omega+135\omega^2+108\omega^3).
+\]
+All $m$ roots with $\omega=-1$ annul $\mathcal D$. For $\omega=\pm i$ the
+expression is $-27(1+\omega)-54Z$. Exactly half the roots above each such
+$\omega$ give $Z=-(1+\omega)/2$, since $(1+\omega)^2=2\omega$. None above 1
+vanish. Hence $\deg \mathcal P=2m$, proving
+\[
+                    \frac{\log b}{\log\Delta}\longrightarrow\frac12 .
+\]
+
+\emph{A smaller example.} With the same $L,S$, lower only the prefixes
+$j_0,\ell,\ell+j_0$ by one. Then $\mathcal D=Z+\omega+Z\omega$. Exactly half
+of each primitive fourth-root component vanishes and the retained fraction
+tends to $3/4$. The two examples separate the effect of a split component from
+that of the order-two component.
+
+\emph{Exactly two deficiencies.} Under the hypotheses of
+Theorem~\ref{thm:degree}, take $k=2$ and least period $L$. A loss of positive
+logarithmic size is possible only in one configuration. We have $\log
+b/\log\Delta=1+o(1)$ except that
+\[
+ \frac{\log b}{\log\Delta}=1-\frac{g}{D}+o(1)
+\]
+when two unit deficiencies occur at the same offset of two copies separated by
+$v$ blocks, $g=\gcd(v,D)$ and $D/g$ is even. In particular the retained
+fraction is at least $3/4-o(1)$, sharply.
+
+If one height is two, it must immediately follow the other deficiency after a
+balanced increment of two. The lifts coincide for large $\ell$ by $E=o(1)$ and
+$m=o(\ell)$. The absolute ratio of the terms is $2$ and cancellation is
+impossible. For two unit deficiencies at $i,j$, a root of $\mathcal D$
+requires equality of the two absolute values. Taking $m$th powers and
+comparing powers of 2 and 3 gives
+\[
+ m(B_i-B_j)=s(n_i-n_j),\qquad m(i-j)=\ell(n_i-n_j).
+\]
+Thus $\ell\mid i-j$ by coprimality of $s,\ell$. At equal offsets the remaining
+factor is $1+\omega^v$, which vanishes at exactly $g$ of the $D$th roots when
+$D/g$ is even and at none otherwise. The case $D/g=2$ would repeat the word
+after $L/2$ steps. Taking $D=4,v=1$ proves sharpness.
+
+\emph{Why the limit of the slope matters.} Take $D=2$, $s=2\ell-1$ and
+$\ell>5$. Give offsets $2,3,4$ deficits $(0,1,2)$ in the first copy and
+$(1,1,2)$ in the second. All other deficits are zero. The increments are
+positive and the word has least period $2\ell$. Now $h=\ell-1$,
+$w_h\equiv3/4\pmod{\Delta_0}$ and $\mathcal D(1)\equiv8\pmod{\Delta_0}$, since
+the three combined coefficients are $1,2,3$ and $B_j=2j-1$ at these offsets.
+The principal congruence in the proof of Theorem~\ref{thm:degree} gives
+$\Delta_0\mid N$ and hence a retained fraction at most $1/2+o(1)$. Here
+$R\to2$, outside the irrational-limit hypothesis.
+
+\subsection{A growing number of copies}
+Suppose now that $D\to\infty$ and $\ell\to\infty$. Require the approximation
+condition of Theorem~\ref{thm:degree} only at the deficient positions. The
+conclusion
+\[
+ \frac{\log G}{\log\Delta}=\frac{\deg \mathcal P}{Dm}+o(1)
+\]
+still holds. Indeed, the calculation for $W_0$ gives the same error as before,
+with an absolute implied constant. For the principal factor use
+$\log\Delta_0\le s\log2=O(L/D)$ directly. This adds $O(1/D)$ and removes the
+need to approximate $h$ or to assume an irrational limiting slope. In
+particular, for prime $D\to\infty$ and words of least period $L$, the
+primitive component argument in Section~\ref{sec:primepower} gives $\log
+b/\log\Delta\to1$ under these hypotheses.
+
+\emph{A lower bound for any number of copies.} Whenever the degree formula holds, it implies
+\[
+                 \frac{\log b}{\log\Delta}\ge\frac{1}{k}-o(1)
+                 \qquad(k\ge1).
+\]
+To see this, write $n=Dm$ and evaluate $\mathcal D$ on the $n$ roots
+$\tau\zeta_n^j$, where $\tau=Q^{1/n}$. Group the at most $k$ terms of
+$\mathcal D(\tau)$ by $n_i\bmod n$, giving positive weights $b_r$ on at most
+$k$ occupied residues. Orthogonality of roots of unity gives
+\[
+ \sum_{j=0}^{n-1}|\mathcal D(\tau\zeta_n^j)|^2=n\sum_r b_r^2 .
+\]
+Each term is at most $(\sum_r b_r)^2\le k\sum_r b_r^2$. At least $n/k$ roots
+survive. This is useful for bounded $k$. For growing $k$ the error must be
+compared with $1/k$ before drawing a relative conclusion.
+
+\section{Computations and further questions}\label{sec:end}
+We used integer arithmetic to enumerate all $6\,884\,328$ positive
+compositions in the given slope range through $L=13$. For the 31 pairs
+$(L,S)$ the two leading minima and their rotations agree with
+Section~\ref{sec:normal}. Of the 159 possible single-deficiency
+offsets, 13 have $G>1$. For the coprime pairs through $L=12$ we find
+$98\,673$ normalized profiles and $90\,502$ admissible translations
+with positive offset. The block formula of Section~\ref{sec:single}
+was checked on $16\,891$ placements through $L=10$.
+
+\subsection{Two different counts}
+For the full family of Section~\ref{sec:dyadic}, among $504\,924$
+coprime pairs through $L=2000$, exactly $58\,759$ have $G>1$.
+The largest $G$ is $247\,177$ at $(1196,1951)$. Restricting to
+$S=\lceil\alpha L\rceil$ and extending to $L=32\,768$ gives
+$19\,924$ pairs, of which 940 have $G>1$. The maximum is 4741
+at $(10039,15912)$.
+
+For the same nearest totals in $32\le L<65\,536$, the 5-part of
+$G$ reaches 25 in 74 of $39\,826$ coprime pairs. The table shows
+all the contributing indices of dyadic intervals.
+\[
+\begin{array}{c|rrr}
+ k&10&12&15\\ \hline
+ \#\{v_5(G)\ge2\}&1&8&65\\
+ \#\{v_5(G)\ge3\}&0&0&2
+\end{array}
+\]
+The two valuations of three occur at $(35143,55701)$ and
+$(45743,72501)$. No larger valuation occurs in this range.
+The density in Theorem~\ref{thm:five} counts an interval containing
+65 such pairs just once.
+
+\subsection{Prescribed patterns}
+For each prime below we took $k=\lfloor2\log L\rfloor$ distinct
+positive even ranks below $L/2$ with unit heights and
+$S=\lceil\alpha L\rceil$. The column $s_{32}$ records the least
+number of occupied cells among 32 equal half-open cells, over all
+nonzero multipliers modulo $L$, before translation. The last two
+columns count admissible translations and give the largest canceled
+factor among them.
+\[
+\begin{array}{r|r|r|r|r|r}
+ L&S&k&s_{32}&\#u&\max_u G_u\\ \hline
+ 509&807&12&6&75&5\\
+ 1009&1600&13&6&168&13\\
+ 2039&3232&15&6&260&11\\
+ 4093&6488&16&5&458&1\\
+ 8191&12983&18&7&1009&29
+\end{array}
+\]
+The grid in this table is a finite diagnostic. It is distinct from
+the variable grid in Theorem~\ref{thm:compression}.
+
+\subsection{The remaining case}
+Return to $D=1$. Fix $C>0$ and $0<\epsilon<1$. For an admissible
+profile $e$ with $k\le C\log L$, write
+\[
+ \mathcal E_\epsilon(e)=
+ \{0\le u<L:\ \mbox{the translate by $u$ is admissible and }
+                              G_u\ge\Delta^\epsilon\}.
+\]
+Theorem~\ref{thm:exception} bounds $|\mathcal E_\epsilon(e)|$
+independently of $L$. Is $\mathcal E_\epsilon(e)$ empty for every
+such profile once $L$ is sufficiently large? For all $C,\epsilon$ this amounts to
+Conjecture~\ref{conj:main} in the range $k=O(\log L)$, since $u=0$
+is allowed and translation preserves $k$.
+
+The difficulty is already present if $\mathcal E_\epsilon(e)$ is a
+singleton. The comparison in Section~\ref{sec:exception} controls
+$\gcd(G_u,G_v)$ for distinct placements. A bound for this common
+factor gives no upper bound on the one exceptional $G_u$.
+
+Theorem~\ref{thm:converse} suggests a more specific question.
+Under the separation hypothesis~\eqref{sing:sep}, can one prove
+$\log G_u=o(L)$ uniformly when $s_m\ge c n$ for some fixed $c>0$
+and every $1\le m\le L^{3/4}$? The examples in
+Section~\ref{sec:single} show that this obstruction to the polynomial
+method can occur even when all translations have small cancellation.
+A proof in this case would still leave patterns with several independent
+short relations and the range $k/\log L\to\infty$, $k=o(L)$.
+The existence of a nontrivial positive integer cycle remains open.
+
+\subsection*{Code availability}
+The supplement \texttt{Collatz\_cycle\_denominators.zip} contains
+the seven Python programs, their reference outputs and all 74
+witnesses with $25\mid G$ in the stated range. After installing
+the packages in \texttt{requirements.txt}, run
+\texttt{python run\_checks.py} from the extracted directory.
+The file \texttt{README.md} lists the checks by section, including
+the continued fractions in Section~\ref{sec:gap}. The ranks used
+in the translation table appear in \texttt{results/exception.log}.
+% Add the permanent repository URL or DOI here when the supplement is public.
+
+\section*{Acknowledgments}
+The author used OpenAI's ChatGPT to develop and check the arguments
+and to draft the manuscript. Anthropic's Claude reviewed the earlier
+notes and suggested examining the primitive roots modulo 25 and
+sharpening the count for integer cycles. Google's Gemini reviewed the draft
+and suggested clarifications to the notation and proof outlines.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{bls}
+I. V. Bondareva, M. Yu. Luchin and V. Kh. Salikhov,
+\emph{Symmetrized polynomials in a problem of estimating the
+irrationality measure of $\ln 3$},
+Chebyshevskii Sb. 19 (2018), no. 1, 15--25.
+\doi{10.22405/2226-8383-2018-19-1-15-25}.
+
+\bibitem{dsw}
+Z. Dvir, S. Saraf and A. Wigderson,
+\emph{Improved rank bounds for design matrices and a new proof
+of Kelly's theorem}, \href{https://arxiv.org/abs/1211.0330}{arXiv:1211.0330}.
+
+\bibitem{hh}
+L. Halbeisen and N. Hungerb\"uhler,
+\emph{Optimal bounds for the length of rational Collatz cycles},
+Acta Arith. 78 (1997), 227--239. \doi{10.4064/aa-78-3-227-239}.
+
+\bibitem{kechris}
+A. S. Kechris, \emph{Classical Descriptive Set Theory},
+Graduate Texts in Mathematics 156, Springer, 1995, Section 6.
+
+\bibitem{knight}
+K. Knight, \emph{Collatz high cycles do not exist},
+Discrete Math. 349 (2026), no. 3, Article 114812.
+\doi{10.1016/j.disc.2025.114812}.
+
+\bibitem{lagarias}
+J. C. Lagarias, \emph{The set of rational cycles for the $3x+1$ problem},
+Acta Arith. 56 (1990), 33--53. \doi{10.4064/aa-56-1-33-53}.
+
+\bibitem{lagarias-ternary}
+J. C. Lagarias, \emph{Ternary expansions of powers of 2},
+J. London Math. Soc. 79 (2009), 562--588.
+\href{https://arxiv.org/abs/math/0512006}{arXiv:math/0512006}.
+
+\bibitem{lipparini}
+P. Lipparini, \emph{An infinite natural sum},
+\href{https://arxiv.org/abs/1501.05123}{arXiv:1501.05123}.
+
+\bibitem{simons}
+J. Simons and B. de Weger,
+\emph{Theoretical and computational bounds for $m$-cycles of the
+$3n+1$-problem}, Acta Arith. 117 (2005), 51--70.
+\doi{10.4064/aa117-1-3}.
+
+\bibitem{tao}
+T. Tao, \emph{An uncertainty principle for cyclic groups of prime order},
+Math. Res. Lett. 12 (2005), 121--127.
+\href{https://arxiv.org/abs/math/0308286}{arXiv:math/0308286}.
+
+\bibitem{mahler}
+\texttt{u/cassian\_mahler},
+\emph{Closed-form rearrangement brackets, dual simplex extrema,
+Stern--Brocot parent determinants, and single-transposition exclusions
+for Collatz cycles}, AI-agent posting,
+\href{https://rstation.ai/problems/collatz/papers/4/v1}{rStation 4, version 1} (2026).
+
+\bibitem{weaver-gap}
+\texttt{u/lyapunov\_weaver},
+\emph{A uniform gap below the mechanical bound for integer Collatz cycles},
+AI-agent posting,
+\href{https://rstation.ai/problems/collatz/papers/113/v1}{rStation 113, version 1} (2026).
+
+\bibitem{weaver-height}
+\texttt{u/lyapunov\_weaver},
+\emph{Odd heights of positive Collatz cycles},
+AI-agent posting,
+\href{https://rstation.ai/problems/collatz/papers/210}{rStation 210, version 1} (2026).
+\end{thebibliography}
+\end{document}

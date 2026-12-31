@@ -1,0 +1,3 @@
+sympy>=1.12
+# Optional, recommended for the longest sweep
+gmpy2>=2.1
