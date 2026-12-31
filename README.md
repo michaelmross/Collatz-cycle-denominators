@@ -1,7 +1,8 @@
 # Denominators of Rational Collatz Cycles Near the Largest Minimum
 
-Michael M. Ross · December 31, 2026  
-[Paper](https://doi.org/10.5281/zenodo.25839149)
+**Michael M. Ross** · Research preprint · December 31, 2026
+
+[Paper](https://doi.org/10.5281/zenodo.25839149) · [Run checks](#run-all-seven-checks) 
 
 This repository contains the seven Python programs, reference outputs and witness data for the paper.
 
